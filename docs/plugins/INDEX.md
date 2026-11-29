@@ -52,6 +52,7 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 | `pre_transient_{campaign}` ‡ | Premium Addons for Elementor 4.11.103 | [premium-addons-for-elementor.md](premium-addons-for-elementor.md) |
 | `pre_option_updraftplus_dismissedautobackup` ‡ | UpdraftPlus 1.26.7 | [updraftplus.md](updraftplus.md) |
 | `pre_option_gtga_review_notice_dismissed` ‡ | Goal Tracker 1.1.6 | [goal-tracker-ga.md](goal-tracker-ga.md) |
+| `pre_option_convertkit-review-dismissed` ‡ | Kit (formerly ConvertKit) 3.5.4 | [convertkit.md](convertkit.md) |
 | `option_wc_sequential_order_numbers_pro_onboarding_status` ‡ | Sequential Order Numbers Pro 1.21.8 | [woocommerce-sequential-order-numbers-pro.md](woocommerce-sequential-order-numbers-pro.md) |
 
 `‡` is **core's** filter, not the vendor's: Premium Addons prints its seasonal sale

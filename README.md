@@ -316,6 +316,7 @@ and has a written analysis in [`docs/plugins/`](docs/plugins/).
 | Astra (the free **theme**, not `astra-addon`) | 4.13.11 | 2 | "Running a WooCommerce store? You need more than just a theme" Business Toolkit upsell, shown on the WooCommerce admin screens. PHP memory-limit warning, both Astra Pro version-mismatch notices and the deprecated-hook warnings preserved |
 | Digital Goods for WooCommerce Checkout (theDotstore), via Freemius | 3.8.6, SDK 2.13.5 | 1, 2 | Freemius trial promotion, affiliate-program and usage-tracking opt-in notices, and the trial menu counter bubble, on the same rule as Featured Images in RSS. WooCommerce-missing notice preserved |
 | Custom Thank You for WooCommerce (Artios Media) | 1.1.6 | 2 | "How do you like…? Leave Feedback" review request, on every admin screen. WooCommerce-missing notice preserved |
+| Kit (formerly ConvertKit) | 3.5.4 | 1 | "Give it a 5 star rating" review request, through the vendor's own dismissal option, with nothing written. Authorization-failed, cache-plugin cookie and legacy-resource migration notices preserved |
 | WordPress core | 7.1 | 3 | "WordPress Events and News" widget — **opt-in only**, off by default |
 | WordPress core | 7.1 | 2 | Dashboard "Welcome" panel — **opt-in only**, off by default |
 

@@ -5,6 +5,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.54.0] — 2026-11-29
+
+### Added
+
+- **Kit (formerly ConvertKit) review request** (`convertkit` 3.5.4). Reported by Paul from a client
+  site: *"We'd be super grateful if you could spread the word about Kit and give it a 5 star rating
+  on WordPress?"* Answered through core's `pre_option_convertkit-review-dismissed`, the vendor's own
+  dismissal flag, so nothing is written. Not unhooked through `WP_ConvertKit()->get_class()`, which
+  calls `wp_die()` on admin screens if its key is ever renamed. Authorization-failed, cache-plugin
+  cookie and legacy-resource migration notices preserved. Confirmed by Paul on bench1.
+
 ## [1.53.0] — 2026-11-27
 
 ### Added

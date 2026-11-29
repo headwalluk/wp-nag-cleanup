@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.53.0
+ * Version:     1.54.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.53.0';
+		const VERSION = '1.54.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -569,6 +569,17 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// written. The callback's Wp_Goal_Tracker_Ga_Admin instance is discarded by
 			// run_wp_goal_tracker_ga(). Goal Tracker 1.1.6. docs/plugins/goal-tracker-ga.md
 			add_filter( 'pre_option_gtga_review_notice_dismissed', '__return_true' );
+
+			// Kit (formerly ConvertKit)'s "give it a 5 star rating" review request. Its
+			// ConvertKit_Review_Request::maybe_display_review_request() bails on a truthy
+			// get_option( 'convertkit-review-dismissed' ), the vendor's own dismiss flag, read
+			// nowhere else, so answering true skips it with nothing written.
+			//
+			// Not used: unhooking through WP_ConvertKit()->get_class( 'review_request' ).
+			// get_class() calls wp_die() on admin screens when the key is missing, so a
+			// renamed key would break every admin page. $classes is private.
+			// Kit 3.5.4, option name unchanged since 2.4.9.1. docs/plugins/convertkit.md
+			add_filter( 'pre_option_convertkit-review-dismissed', '__return_true' );
 
 			// Dynamic Visibility for Elementor's Novamira cross-sell and Dynamic Content upsell.
 			// Both are queued from an anonymous init closure, so the renderer skips them by
