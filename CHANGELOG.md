@@ -5,6 +5,20 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.56.0] — 2026-12-01
+
+### Added
+
+- **Relevanssi seasonal campaign notice** (`relevanssi` 4.28.10). Reported by Paul from a client
+  site: *"Black Friday Week: Save 30% on Annual"*, with a coupon code, on the Dashboard and
+  Plugins screens. Unhooked by name (`relevanssi_render_campaign_notice`). That function name is
+  campaign-neutral, so the rule should also cover later campaigns; the year-stamped dismissal
+  meta is not used. Premium ships the same file but already hides the notice itself. The
+  no-index and mbstring warnings, and the campaign panels on the vendor's own settings screen,
+  are left alone.
+- Live-confirmed by Paul on the client site where it was reported, and harness-confirmed on
+  bench1 during the campaign window (before under 1.54.0, after under 1.56.0).
+
 ## [1.55.0] — 2026-12-01
 
 ### Added

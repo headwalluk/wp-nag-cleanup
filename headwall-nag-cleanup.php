@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.55.0
+ * Version:     1.56.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.55.0';
+		const VERSION = '1.56.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -647,6 +647,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			$this->unhook_wp_product_feed_manager_sale_banner();
 			$this->unhook_ctyw_review_notice();
 			$this->unhook_ele_custom_skin_pro_notice();
+			$this->unhook_relevanssi_campaign_notice();
 		}
 
 		/**
@@ -1871,6 +1872,24 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			if ( false !== has_action( 'admin_notices', 'ecs_admin_notice' ) ) {
 				remove_action( 'admin_notices', 'ecs_admin_notice' );
 				$this->log( 'ele-custom-skin', 'Removed ecs_admin_notice from admin_notices.' );
+			}
+		}
+
+		/**
+		 * Remove Relevanssi's seasonal campaign notice (Black Friday Week 2026: 30% off Premium Annual).
+		 *
+		 * A plain named function at the default priority, added at file scope of lib/campaign-notice.php,
+		 * which the plugin file requires on load. The function name and file are campaign-neutral;
+		 * the dismissal meta key (relevanssi_black_friday_2026_notice_dismissed) is year-stamped, so it
+		 * is not answered through get_user_metadata: that would stop matching at the next campaign.
+		 * Premium ships the same file and the vendor already hides it there, so no licence state is
+		 * touched. The "no index" and mbstring warnings are separate callbacks and stay.
+		 * Relevanssi 4.28.10, Relevanssi Premium 2.31.12. docs/plugins/relevanssi.md
+		 */
+		public function unhook_relevanssi_campaign_notice() : void {
+			if ( false !== has_action( 'admin_notices', 'relevanssi_render_campaign_notice' ) ) {
+				remove_action( 'admin_notices', 'relevanssi_render_campaign_notice' );
+				$this->log( 'relevanssi', 'Removed relevanssi_render_campaign_notice from admin_notices.' );
 			}
 		}
 

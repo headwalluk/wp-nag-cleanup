@@ -100,6 +100,7 @@ sanctioned `$wp_filter` reader, because the vendor discards the instance.
 | `unhook_cptui_pro_upsell` | `admin_init` @ 999 | Custom Post Type UI 1.19.3 | [custom-post-type-ui.md](custom-post-type-ui.md) |
 | `unhook_novamira_pro_welcome_notice` | `admin_init` @ 999 | Novamira 1.12.7 | [novamira.md](novamira.md) |
 | `unhook_ele_custom_skin_pro_notice` | `admin_init` @ 999 | Ele Custom Skin 4.3.16 | [ele-custom-skin.md](ele-custom-skin.md) |
+| `unhook_relevanssi_campaign_notice` | `admin_init` @ 999 | Relevanssi 4.28.10, Premium 2.31.12 | [relevanssi.md](relevanssi.md) |
 | `unhook_wp_product_feed_manager_sale_banner` | `admin_init` @ 999 | Product Feed Manager for WooCommerce 2.24.1 | [wp-product-feed-manager.md](wp-product-feed-manager.md) |
 | `unhook_duplicate_post_newsletter_notice` | `admin_init` @ 999 | Yoast Duplicate Post 4.7 | [duplicate-post.md](duplicate-post.md) |
 | `unhook_check_email_promos` † | `admin_init` @ 999 | Check & Log Email 2.0.16 | [check-email.md](check-email.md) |
