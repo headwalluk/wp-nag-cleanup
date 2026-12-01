@@ -54,6 +54,7 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 | `pre_option_gtga_review_notice_dismissed` ‡ | Goal Tracker 1.1.6 | [goal-tracker-ga.md](goal-tracker-ga.md) |
 | `pre_option_convertkit-review-dismissed` ‡ | Kit (formerly ConvertKit) 3.5.4 | [convertkit.md](convertkit.md) |
 | `option_wc_sequential_order_numbers_pro_onboarding_status` ‡ | Sequential Order Numbers Pro 1.21.8 | [woocommerce-sequential-order-numbers-pro.md](woocommerce-sequential-order-numbers-pro.md) |
+| `get_user_metadata` → `ecs_aicom_notice_dismissed` ‡ | Ele Custom Skin 4.3.16 | [ele-custom-skin.md](ele-custom-skin.md) |
 
 `‡` is **core's** filter, not the vendor's: Premium Addons prints its seasonal sale
 pointer from an anonymous closure that no `remove_action()` can name, and the closure's
@@ -98,6 +99,7 @@ sanctioned `$wp_filter` reader, because the vendor discards the instance.
 | `unhook_complianz_review_notice` | `admin_init` @ 999 | Complianz GDPR 7.5.5 | [complianz-gdpr.md](complianz-gdpr.md) |
 | `unhook_cptui_pro_upsell` | `admin_init` @ 999 | Custom Post Type UI 1.19.3 | [custom-post-type-ui.md](custom-post-type-ui.md) |
 | `unhook_novamira_pro_welcome_notice` | `admin_init` @ 999 | Novamira 1.12.7 | [novamira.md](novamira.md) |
+| `unhook_ele_custom_skin_pro_notice` | `admin_init` @ 999 | Ele Custom Skin 4.3.16 | [ele-custom-skin.md](ele-custom-skin.md) |
 | `unhook_wp_product_feed_manager_sale_banner` | `admin_init` @ 999 | Product Feed Manager for WooCommerce 2.24.1 | [wp-product-feed-manager.md](wp-product-feed-manager.md) |
 | `unhook_duplicate_post_newsletter_notice` | `admin_init` @ 999 | Yoast Duplicate Post 4.7 | [duplicate-post.md](duplicate-post.md) |
 | `unhook_check_email_promos` † | `admin_init` @ 999 | Check & Log Email 2.0.16 | [check-email.md](check-email.md) |

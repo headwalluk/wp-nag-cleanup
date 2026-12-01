@@ -5,6 +5,23 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.55.0] — 2026-12-01
+
+### Added
+
+- **ECS - Ele Custom Skin for Elementor AICOM cross-sell** (`ele-custom-skin` 4.3.16, released
+  30 Nov 2026). Reported by Paul from a client site: *"Talk to WordPress. Let your AI do the work.
+  Undo anytime."*, on the Dashboard, Plugins and ECS License screens. `ECS_AICOM_Promo` is
+  constructed and discarded, so its per-user dismissal meta `ecs_aicom_notice_dismissed` is
+  answered through core's `get_user_metadata`. Nothing is written, and the notice's stylesheet is
+  no longer enqueued. The banner on the vendor's own Modules screen is left alone.
+- **ECS legacy "Ele Custom Skin PRO is out … Get it now!" banner**, found in the same analysis and
+  present in every release since 3.1.9. It shows on every admin screen of sites upgraded from 3.x,
+  where the Legacy module is on by default. Unhooked by name (`ecs_admin_notice`).
+- Both are harness-confirmed on bench1 (before and after, under 1.54.0 and 1.55.0). The AICOM
+  cross-sell is live-confirmed by Paul on the client site where it was reported. The legacy PRO
+  banner has not yet been seen gone on a live request.
+
 ## [1.54.0] — 2026-11-29
 
 ### Added

@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.54.0
+ * Version:     1.55.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.54.0';
+		const VERSION = '1.55.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -160,6 +160,12 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			'dve_dismissed_novamira_intro', // 6.0.5 onwards; current at 6.0.6.
 			'dve_dismissed_upgrade_10',     // 5.0.13 onwards; current at 6.0.6.
 		];
+
+		/**
+		 * The user meta key Ele Custom Skin's AICOM cross-sell reads as its dismissal flag.
+		 * docs/plugins/ele-custom-skin.md
+		 */
+		const ELE_CUSTOM_SKIN_AICOM_DISMISS_META = 'ecs_aicom_notice_dismissed';
 
 		/**
 		 * Premium Addons' seasonal pointer campaigns, named by the transient each one
@@ -588,6 +594,11 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// docs/plugins/dynamic-visibility-for-elementor.md
 			add_filter( 'get_user_metadata', [ $this, 'answer_dynamic_visibility_promo_dismissed' ], 10, 3 );
 
+			// Ele Custom Skin's AICOM cross-sell. ECS_AICOM_Promo is constructed and discarded,
+			// so its per-user dismissal meta is answered from core's get_user_metadata
+			// short-circuit instead. Ele Custom Skin 4.3.16. docs/plugins/ele-custom-skin.md
+			add_filter( 'get_user_metadata', [ $this, 'answer_ele_custom_skin_aicom_dismissed' ], 10, 3 );
+
 			// Sequential Order Numbers Pro's SkyVerge newsletter sign-up, shown once onboarding
 			// is complete. It shares a callback on a discarded object with the setup prompt,
 			// so the stored onboarding status is answered at read instead.
@@ -635,6 +646,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			$this->unhook_updraftplus_dashboard_panel();
 			$this->unhook_wp_product_feed_manager_sale_banner();
 			$this->unhook_ctyw_review_notice();
+			$this->unhook_ele_custom_skin_pro_notice();
 		}
 
 		/**
@@ -1583,6 +1595,28 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		}
 
 		/**
+		 * Report Ele Custom Skin's AICOM cross-sell notice as dismissed, without writing user meta.
+		 *
+		 * ECS_AICOM_Promo::render_notice() and enqueue_assets() both skip on
+		 * (bool) get_user_meta( $user, 'ecs_aicom_notice_dismissed', true ). [ true ] because
+		 * core unwraps index 0 for a single read; every other key gets the incoming value back.
+		 *
+		 * Not used: the $wp_filter reader on ECS_AICOM_Promo::render_notice. It would work, but
+		 * the vendor's own gate is reachable, and the reader is the last resort.
+		 * The banner on the vendor's own ECS → Modules screen reads no dismissal meta and is
+		 * left alone: it is a vendor screen, out of scope by construction.
+		 * Ele Custom Skin 4.3.16. docs/plugins/ele-custom-skin.md
+		 */
+		public function answer_ele_custom_skin_aicom_dismissed( $meta_value, $user_id, $meta_key ) {
+			if ( null === $meta_value && self::ELE_CUSTOM_SKIN_AICOM_DISMISS_META === $meta_key ) {
+				$meta_value = [ true ];
+				$this->log( 'ele-custom-skin', 'Answered ' . $meta_key . ' as dismissed.' );
+			}
+
+			return $meta_value;
+		}
+
+		/**
 		 * Report Sequential Order Numbers Pro's onboarding status 'complete' as 'updated', without writing the option.
 		 *
 		 * Onboarding_Tips::add_onboarding_notices() shows the setup prompt on 'onboard' and the
@@ -1821,6 +1855,22 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			if ( false !== has_action( 'admin_notices', 'novamira_render_pro_welcome_notice' ) ) {
 				remove_action( 'admin_notices', 'novamira_render_pro_welcome_notice' );
 				$this->log( 'novamira', 'Removed novamira_render_pro_welcome_notice from admin_notices.' );
+			}
+		}
+
+		/**
+		 * Remove Ele Custom Skin's legacy "Ele Custom Skin PRO is out … Get it now!" banner.
+		 *
+		 * A plain named function at the default priority, in includes/pro-features.php, which
+		 * only the ECS Legacy module loads (on by default for sites upgraded from 3.x). Its
+		 * boot runs from elementor/init, so the hook exists by LATE_PRIORITY.
+		 * The "Requires Elementor" notice is a closure in ecs_init() and stays.
+		 * Ele Custom Skin 4.3.16. docs/plugins/ele-custom-skin.md
+		 */
+		public function unhook_ele_custom_skin_pro_notice() : void {
+			if ( false !== has_action( 'admin_notices', 'ecs_admin_notice' ) ) {
+				remove_action( 'admin_notices', 'ecs_admin_notice' );
+				$this->log( 'ele-custom-skin', 'Removed ecs_admin_notice from admin_notices.' );
 			}
 		}
 
