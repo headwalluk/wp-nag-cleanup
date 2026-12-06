@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.56.0
+ * Version:     1.57.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.56.0';
+		const VERSION = '1.57.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -586,6 +586,22 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// renamed key would break every admin page. $classes is private.
 			// Kit 3.5.4, option name unchanged since 2.4.9.1. docs/plugins/convertkit.md
 			add_filter( 'pre_option_convertkit-review-dismissed', '__return_true' );
+
+			// DominoPress's rotating cross-sell ("Resetify – The "Panic Button" for WordPress"
+			// and ten others) and Autobute's usage-tracking opt-in. Autobute_Promoter and
+			// Autobute_Insights are both constructed and discarded, so each notice's own
+			// dismissal transient is answered instead, with nothing written. Consent stays
+			// unanswered, and send_event() only runs on an explicit 'yes'.
+			//
+			// The promoter transient is named for the vendor, not the plugin: the promoter
+			// is written to be shared by every DominoPress plugin.
+			//
+			// Not used: defining DOMINOPRESS_NOTICE_SHOWN, the promoter's cross-plugin
+			// coordination constant. A constant cannot be removed by anyone debugging a site,
+			// and a sibling that defines it without a guard would warn.
+			// Autobute 1.3.0. docs/plugins/autobute-auto-image-attribute-bulk-updater.md
+			add_filter( 'pre_transient_dominopress_promoter_dismissed', '__return_true' );
+			add_filter( 'pre_transient_autobute_insights_notice_dismissed', '__return_true' );
 
 			// Dynamic Visibility for Elementor's Novamira cross-sell and Dynamic Content upsell.
 			// Both are queued from an anonymous init closure, so the renderer skips them by

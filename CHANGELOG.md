@@ -5,6 +5,24 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.57.0] — 2026-12-06
+
+### Added
+
+- **Autobute DominoPress cross-sell** (`autobute-auto-image-attribute-bulk-updater` 1.3.0).
+  Paul reported it from a client site: *"Resetify – The "Panic Button" for WordPress"*. It is a
+  large `#dominopress-promoter-notice` banner on every admin screen. It rotates weekly through 11
+  DominoPress plugins and skips the ones already active. `Autobute_Promoter` is constructed and
+  discarded, so its dismissal transient `dominopress_promoter_dismissed` is answered through
+  core's `pre_transient_` short-circuit, and nothing is written. The transient is named for the
+  vendor, so it should also cover sibling DominoPress plugins that bundle the same promoter.
+  None of them is in the vault, so that is not verified.
+- **Autobute usage-tracking opt-in** ("Help us improve Autobute"). It is suppressed the same way,
+  through `autobute_insights_notice_dismissed`. Consent is left unanswered, and `send_event()`
+  only runs on an explicit "yes", so nothing is sent.
+- Both are harness-confirmed on bench1 (before and after, under 1.55.0 and 1.57.0), and
+  live-confirmed by Paul on the client site where the banner was reported.
+
 ## [1.56.0] — 2026-12-01
 
 ### Added
