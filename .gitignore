@@ -1,6 +1,5 @@
-# Local development notes — host paths, dev site URLs, fleet deployment targets.
-# Never committed.
-dev-notes/
+# Retired local notes, migrated to HISP project #35 on 9 Dec 2026. Never committed.
+dev-notes*/
 
 # Scratch space for extracting plugin releases from the vault.
 # /analyse-plugin extracts into work/. Never committed.

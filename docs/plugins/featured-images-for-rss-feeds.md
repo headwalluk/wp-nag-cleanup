@@ -277,7 +277,7 @@ Filter names, gate conditions, hook registrations and the instance registry keyi
 read from the vault copy of 1.7.3 (Freemius SDK 2.13.4).
 
 **Observed live.** The trial nag was captured on a fleet site running Featured Images in
-RSS 1.7.3 (see `dev-notes/` for which), rendering as:
+RSS 1.7.3, rendering as:
 
 ```html
 <div class="fs-notice updated promotion fs-sticky … fs-slug-featured-images-for-rss-feeds"

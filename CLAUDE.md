@@ -327,8 +327,8 @@ Note `grep` in this environment is a `ugrep -I` shim that skips binary files; us
 Every rule records, in a comment, the plugin version it was verified against, so
 drift is detectable when a vendor renames something.
 
-Live sites for testing, and the deployment path to the hosting fleet, are in
-`dev-notes/` — which is gitignored and stays that way.
+Live sites for testing, the deployment path to the hosting fleet and fleet data are in
+the HISP project — see "Project tracking" below. None of it is committed.
 
 ### Verifying a rule on the bench
 
@@ -368,6 +368,13 @@ document from `docs/plugins/_TEMPLATE.md`. The `## Deliberately left alone` sect
 is the point of the exercise — it is the evidence the boundary rule was applied.
 
 Rules and their documents change in the same commit.
+
+## Project tracking
+
+This repo is tracked in HISP Projects, project 35. Use the `hisp-projects` skill: read the
+bundle at the start of a session, keep items ticked as work lands, and edit planning pages
+in HISP rather than in files. The pinned "read first" page holds the test sites, the
+deployment path and fleet data. `dev-notes/` is retired.
 
 ## Coding style
 

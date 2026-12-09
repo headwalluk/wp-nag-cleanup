@@ -15,7 +15,7 @@ registers nine `admin_notices` callbacks and no dashboard widget. Two of the nin
 promotional, and **both are gated to Autoptimize's own settings screens**, so neither is
 in scope. Everything that renders elsewhere in the admin is operational.
 
-**Correction to the fleet survey.** `dev-notes/fleet-plugin-survey.md` recorded
+**Correction to the fleet survey.** The fleet plugin survey (private, in the project tracker) recorded
 Autoptimize as bundling Freemius, and that was the main reason M4 was prioritised. It
 was a false positive: the only match in the whole plugin is a `checkout.freemius.com`
 purchase URL inside the Pro tab's marketing copy (`classes/autoptimizeProTab.php:108`).
