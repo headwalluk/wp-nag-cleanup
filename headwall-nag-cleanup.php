@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.58.0
+ * Version:     1.59.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.58.0';
+		const VERSION = '1.59.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -210,7 +210,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		 * Write-ups in docs/plugins/: premium-addons-for-elementor, css-hero,
 		 * woocommerce-lottery, ht-mega-and-happy-addons, quadlayers, elementskit-lite,
 		 * elementor, fusion-core, ultimate-post-kit, skyboot-custom-icons-for-elementor,
-		 * webappick-pdf-invoice-for-woocommerce.
+		 * webappick-pdf-invoice-for-woocommerce, olympus-google-fonts.
 		 */
 		const PROMOTIONAL_DASHBOARD_WIDGETS = [
 			[
@@ -285,6 +285,13 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 				'context'   => 'side',
 				'vendor'    => 'Challan (webappick-pdf-invoice-for-woocommerce) 3.7.90',
 				'reason'    => 'WebAppick blog and Challan Pro banner; uncached webappick.com fetch on render',
+			],
+			[
+				// The vendor's ogf_show_news filter is dead: show_widget() is never called. Not used.
+				'widget_id' => 'ogf-rss-feed',
+				'context'   => 'normal',
+				'vendor'    => 'Fonts Plugin (olympus-google-fonts) 4.2.3',
+				'reason'    => 'Typography News from Fonts Plugin; four hard-coded fontsplugin.com blog links',
 			],
 		];
 
@@ -645,6 +652,15 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			foreach ( self::FLEXIBLE_CHECKOUT_FIELDS_DISMISSAL_OPTIONS as $dismissal_option ) {
 				add_filter( 'pre_option_' . $dismissal_option, [ $this, 'answer_flexible_checkout_fields_notice_dismissed' ], 10, 2 );
 			}
+
+			// Fonts Plugin's "Are you enjoying using Google Fonts?" review request, a week after
+			// install. OGF_Notifications is constructed and discarded, and its only gate is
+			// get_site_option( 'ogf_no_bug' ), the vendor's own "No thanks" flag, read nowhere
+			// else. Answering true skips the notice and the activation-date write with it.
+			// get_site_option() runs pre_site_option_ on single site too, so this is not
+			// multisite-only. pre_option_ogf_no_bug would never be consulted.
+			// Fonts Plugin 4.2.3. docs/plugins/olympus-google-fonts.md
+			add_filter( 'pre_site_option_ogf_no_bug', '__return_true' );
 
 			// EmbedPress needs no rule. docs/plugins/embedpress.md
 

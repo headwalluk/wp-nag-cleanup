@@ -5,6 +5,24 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.59.0] — 2026-12-10
+
+### Added
+
+- **Fonts Plugin "Typography News" dashboard widget** (`olympus-google-fonts` 4.2.3).
+  Paul reported it from a client site. Widget `ogf-rss-feed` is removed on
+  `wp_dashboard_setup`. Its four items are hard-coded, so there was no outbound request to
+  stop. The vendor's `ogf_show_news` filter looks like an opt-out but is never read by
+  anything that runs, so it is not used.
+- **Fonts Plugin review request** ("Are you enjoying using Google Fonts?"), on every admin
+  screen from a week after install. `OGF_Notifications` is constructed and discarded, so the
+  vendor's own "No thanks" flag is answered through core's `pre_site_option_ogf_no_bug`
+  (the vendor reads it with `get_site_option()`, also on single site). Nothing is written.
+- Both are harness-confirmed on bench1: 1 and 1 before, 0 and 0 after. The plugin's welcome
+  notice is kept and still renders. The widget is also live-confirmed by Paul on the client
+  site where it was reported. The plugin is not in the vault; 4.2.3 was read from
+  wordpress.org.
+
 ## [1.58.0] — 2026-12-10
 
 ### Added
