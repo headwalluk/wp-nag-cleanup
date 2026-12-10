@@ -55,6 +55,7 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 | `pre_option_convertkit-review-dismissed` ‡ | Kit (formerly ConvertKit) 3.5.4 | [convertkit.md](convertkit.md) |
 | `option_wc_sequential_order_numbers_pro_onboarding_status` ‡ | Sequential Order Numbers Pro 1.21.8 | [woocommerce-sequential-order-numbers-pro.md](woocommerce-sequential-order-numbers-pro.md) |
 | `get_user_metadata` → `ecs_aicom_notice_dismissed` ‡ | Ele Custom Skin 4.3.16 | [ele-custom-skin.md](ele-custom-skin.md) |
+| `pre_option_notice_flexible_wishlist_…`, `pre_option_notice_review_…` (suffix `flexible-checkout-fields/flexible-checkout-fields.php`) ‡ | Flexible Checkout Fields 4.1.48 | [flexible-checkout-fields.md](flexible-checkout-fields.md) |
 
 `‡` is **core's** filter, not the vendor's: Premium Addons prints its seasonal sale
 pointer from an anonymous closure that no `remove_action()` can name, and the closure's

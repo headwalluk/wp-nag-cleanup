@@ -5,6 +5,23 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.58.0] — 2026-12-10
+
+### Added
+
+- **Flexible Checkout Fields Flexible Wishlist cross-sell** (`flexible-checkout-fields` 4.1.48).
+  Paul reported it from a client site: *"New free plugin by WP Desk: Flexible Wishlist for
+  WooCommerce"*. It is a large dashboard banner with a one-click "Try for free" install button.
+  Its `NoticeIntegration` is never stored, and it shares a class with the plugin's
+  block-checkout compatibility warning, which stays. So core's `pre_option_` short-circuit
+  answers the vendor's own dismissal option, `notice_flexible_wishlist_<basename>`, with a
+  date in 2099. Nothing is written.
+- **Flexible Checkout Fields review request** ("Thanks for using the free version…"). It is
+  suppressed the same way, through `notice_review_<basename>`.
+- Both are harness-confirmed on bench1: 1 and 1 before, 0 and 0 after. The WP Desk dashboard
+  widget and tracker in this plugin were already covered by the 1.x WP Desk rules.
+  The wishlist banner is also live-confirmed by Paul on the client site where it was reported.
+
 ## [1.57.0] — 2026-12-06
 
 ### Added

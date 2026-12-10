@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.57.0
+ * Version:     1.58.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.57.0';
+		const VERSION = '1.58.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -166,6 +166,22 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		 * docs/plugins/ele-custom-skin.md
 		 */
 		const ELE_CUSTOM_SKIN_AICOM_DISMISS_META = 'ecs_aicom_notice_dismissed';
+
+		/**
+		 * Flexible Checkout Fields' own dismissal options for its Flexible Wishlist cross-sell
+		 * and its review request. The suffix is the plugin basename, so a site that has renamed
+		 * the plugin directory reads a different option and the rule does nothing there.
+		 * docs/plugins/flexible-checkout-fields.md
+		 */
+		const FLEXIBLE_CHECKOUT_FIELDS_DISMISSAL_OPTIONS = [
+			'notice_flexible_wishlist_flexible-checkout-fields/flexible-checkout-fields.php',
+			'notice_review_flexible-checkout-fields/flexible-checkout-fields.php',
+		];
+
+		/**
+		 * A dismissal date that every strtotime() comparison against now reads as future.
+		 */
+		const FAR_FUTURE_DATE = '2099-12-31 23:59:59';
 
 		/**
 		 * Premium Addons' seasonal pointer campaigns, named by the transient each one
@@ -620,6 +636,15 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// so the stored onboarding status is answered at read instead.
 			// Sequential Order Numbers Pro 1.21.8. docs/plugins/woocommerce-sequential-order-numbers-pro.md
 			add_filter( 'option_wc_sequential_order_numbers_pro_onboarding_status', [ $this, 'answer_sequential_order_numbers_onboarding_status' ] );
+
+			// Flexible Checkout Fields' Flexible Wishlist cross-sell ("New free plugin by WP Desk")
+			// and its review request, both on the dashboard. Each NoticeIntegration is added to
+			// the plugin's hookable collection and never stored, so the vendor's own per-notice
+			// dismissal date is answered instead, with nothing written.
+			// Flexible Checkout Fields 4.1.48. docs/plugins/flexible-checkout-fields.md
+			foreach ( self::FLEXIBLE_CHECKOUT_FIELDS_DISMISSAL_OPTIONS as $dismissal_option ) {
+				add_filter( 'pre_option_' . $dismissal_option, [ $this, 'answer_flexible_checkout_fields_notice_dismissed' ], 10, 2 );
+			}
 
 			// EmbedPress needs no rule. docs/plugins/embedpress.md
 
@@ -1654,6 +1679,25 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			}
 
 			return $onboarding_status;
+		}
+
+		/**
+		 * Report a Flexible Checkout Fields promo notice as dismissed until 2099, without writing the option.
+		 *
+		 * FlexibleWishlistReview::is_active() and ReviewNotice::is_active() bail when
+		 * strtotime( get_option( ... ) ) is later than now. A date string, not __return_true:
+		 * strtotime( true ) is false, which the gate reads as "never dismissed".
+		 *
+		 * Not used: get_hookable_instance_by_class_name() on the plugin. All three
+		 * NoticeIntegration objects share the class, it returns the first, and which notice
+		 * each wraps is in a private property. The third is BlockCompatibility, the warning that
+		 * the plugin does not work with the block checkout, and it stays.
+		 * Flexible Checkout Fields 4.1.48. docs/plugins/flexible-checkout-fields.md
+		 */
+		public function answer_flexible_checkout_fields_notice_dismissed( $pre_option, string $option_name ) : string {
+			$this->log( 'flexible-checkout-fields', 'Answered ' . $option_name . ' as dismissed.' );
+
+			return self::FAR_FUTURE_DATE;
 		}
 
 		/**
