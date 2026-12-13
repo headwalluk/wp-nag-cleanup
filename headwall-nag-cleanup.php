@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.59.0
+ * Version:     1.60.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.59.0';
+		const VERSION = '1.60.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -210,7 +210,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		 * Write-ups in docs/plugins/: premium-addons-for-elementor, css-hero,
 		 * woocommerce-lottery, ht-mega-and-happy-addons, quadlayers, elementskit-lite,
 		 * elementor, fusion-core, ultimate-post-kit, skyboot-custom-icons-for-elementor,
-		 * webappick-pdf-invoice-for-woocommerce, olympus-google-fonts.
+		 * webappick-pdf-invoice-for-woocommerce, olympus-google-fonts, the-events-calendar.
 		 */
 		const PROMOTIONAL_DASHBOARD_WIDGETS = [
 			[
@@ -292,6 +292,13 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 				'context'   => 'normal',
 				'vendor'    => 'Fonts Plugin (olympus-google-fonts) 4.2.3',
 				'reason'    => 'Typography News from Fonts Plugin; four hard-coded fontsplugin.com blog links',
+			],
+			[
+				// Not the vendor's tec_should_hide_upsell: see register_vendor_optouts().
+				'widget_id' => 'tribe_dashboard_widget',
+				'context'   => 'normal',
+				'vendor'    => 'The Events Calendar 6.18.6',
+				'reason'    => 'News from The Events Calendar; theeventscalendar.com feed fetched on render',
 			],
 		];
 
@@ -661,6 +668,24 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// multisite-only. pre_option_ogf_no_bug would never be consulted.
 			// Fonts Plugin 4.2.3. docs/plugins/olympus-google-fonts.md
 			add_filter( 'pre_site_option_ogf_no_bug', '__return_true' );
+
+			// The Events Calendar's "Start selling tickets to your Events" Event Tickets
+			// cross-sell, in its install form and its installed-but-inactive form. The vendor
+			// appends the notice's own slug to its upsell filter, so each names one notice.
+			//
+			// Not used: the unsuffixed tec_should_hide_upsell filter, or the TEC_HIDE_UPSELL
+			// and TRIBE_HIDE_UPSELL constants. They also strip the upgrade tabs and upsells
+			// from the vendor's own settings screens, which are out of scope.
+			// The Events Calendar 6.18.6. docs/plugins/the-events-calendar.md
+			add_filter( 'tec_should_hide_upsell_event-tickets-install-notice', '__return_true' );
+			add_filter( 'tec_should_hide_upsell_event-tickets-activate-notice', '__return_true' );
+
+			// The Events Calendar's usage-tracking opt-in modal, over its settings and category
+			// screens. Consent stays unanswered, so nothing is sent, and the "Data share
+			// consent" setting still works. The filter is in the shared tribe-common library,
+			// so Event Tickets' copy of the modal goes too.
+			// The Events Calendar 6.18.6. docs/plugins/the-events-calendar.md
+			add_filter( 'tec_common_telemetry_show_optin_modal', '__return_false' );
 
 			// EmbedPress needs no rule. docs/plugins/embedpress.md
 

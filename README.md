@@ -322,6 +322,7 @@ and has a written analysis in [`docs/plugins/`](docs/plugins/).
 | Kit (formerly ConvertKit) | 3.5.4 | 1 | "Give it a 5 star rating" review request, through the vendor's own dismissal option, with nothing written. Authorization-failed, cache-plugin cookie and legacy-resource migration notices preserved |
 | Flexible Checkout Fields (WP Desk) | 4.1.48 | 1 | "New free plugin by WP Desk: Flexible Wishlist" cross-sell and the review request on the dashboard, through the vendor's own dismissal options, with nothing written. The block-checkout compatibility warning is preserved |
 | Fonts Plugin (olympus-google-fonts) | 4.2.3 | 1, 3 | "Typography News from Fonts Plugin" dashboard widget, and the "Are you enjoying using Google Fonts?" review request through the vendor's own "No thanks" flag, with nothing written. The welcome notice is preserved |
+| The Events Calendar | 6.18.6 | 1, 3 | "News from The Events Calendar" dashboard widget (its feed is fetched while the dashboard renders), the Event Tickets install and activate cross-sells, and the usage-tracking opt-in modal. Licence, plan-change, REST API, timezone and data-migration notices preserved, as are the upsells on the vendor's own settings screens |
 | WordPress core | 7.1 | 3 | "WordPress Events and News" widget — **opt-in only**, off by default |
 | WordPress core | 7.1 | 2 | Dashboard "Welcome" panel — **opt-in only**, off by default |
 

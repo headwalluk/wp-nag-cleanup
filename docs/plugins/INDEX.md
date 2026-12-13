@@ -57,6 +57,8 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 | `get_user_metadata` → `ecs_aicom_notice_dismissed` ‡ | Ele Custom Skin 4.3.16 | [ele-custom-skin.md](ele-custom-skin.md) |
 | `pre_option_notice_flexible_wishlist_…`, `pre_option_notice_review_…` (suffix `flexible-checkout-fields/flexible-checkout-fields.php`) ‡ | Flexible Checkout Fields 4.1.48 | [flexible-checkout-fields.md](flexible-checkout-fields.md) |
 | `pre_site_option_ogf_no_bug` ‡ | Fonts Plugin (olympus-google-fonts) 4.2.3 | [olympus-google-fonts.md](olympus-google-fonts.md) |
+| `tec_should_hide_upsell_event-tickets-install-notice`, `tec_should_hide_upsell_event-tickets-activate-notice` | The Events Calendar 6.18.6. The unsuffixed filter is **not** used: it reaches vendor settings screens | [the-events-calendar.md](the-events-calendar.md) |
+| `tec_common_telemetry_show_optin_modal` | The Events Calendar 6.18.6 (shared `tribe-common`, so Event Tickets too) | [the-events-calendar.md](the-events-calendar.md) |
 
 `‡` is **core's** filter, not the vendor's: Premium Addons prints its seasonal sale
 pointer from an anonymous closure that no `remove_action()` can name, and the closure's
@@ -145,6 +147,7 @@ rules exist.
 | `skb_cife_dashboard_widget` | `normal` | Skyboot Custom Icons for Elementor 1.2.0 | News & Updates and Pro waitlist box; **also takes the icon-set count** |
 | `aaaa_webappick_latest_news_dashboard_widget` | `side` | Challan 3.7.90; same ID in WebAppick Product Feed 6.5.84 | WebAppick blog and Challan Pro banner; uncached webappick.com fetch |
 | `ogf-rss-feed` | `normal` | Fonts Plugin (olympus-google-fonts) 4.2.3 | Typography News, four hard-coded blog links; no fetch. Vendor's `ogf_show_news` is dead |
+| `tribe_dashboard_widget` | `normal` | The Events Calendar 6.18.6 | News from The Events Calendar; theeventscalendar.com feed, fetched synchronously |
 | `dashboard_primary` | `side` | WordPress core 7.1 — **opt-in only** | Events and News; fetches api.wordpress.org |
 
 The two core entries (`dashboard_primary`, and the Welcome panel above) are **off by
@@ -179,7 +182,7 @@ one alone lets the other appear, so do not trim that constant to a single entry.
 
 ## Vendors examined with no rule
 
-`ls docs/plugins/` lists all 89 documents (plus this index and `_TEMPLATE.md`). Those without a rule above were analysed and
+`ls docs/plugins/` lists all 90 documents (plus this index and `_TEMPLATE.md`). Those without a rule above were analysed and
 produced nothing to suppress — a completed result, not a gap. Notable ones people ask about:
 EmbedPress, GeneratePress, Advanced Custom Fields, Autoptimize, Independent Analytics,
 Yoast SEO and Contact Form 7.

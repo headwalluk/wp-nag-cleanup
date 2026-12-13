@@ -5,6 +5,25 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.60.0] — 2026-12-13
+
+### Added
+
+- **The Events Calendar "News from The Events Calendar" dashboard widget**
+  (`the-events-calendar` 6.18.6). Paul reported it from a client site. Widget
+  `tribe_dashboard_widget` is removed on `wp_dashboard_setup`. That also stops its request to
+  `theeventscalendar.com/feed/`, which the vendor makes while the dashboard renders.
+- **The Events Calendar's Event Tickets cross-sell** ("Start selling tickets to your Events"),
+  on every Events screen, in its install and activate forms. The vendor's upsell filter takes
+  a per-notice suffix, so only these two are named. The unsuffixed filter is not used, because
+  it also changes the vendor's own settings screens.
+- **The Events Calendar's usage-tracking opt-in modal**, through the vendor's
+  `tec_common_telemetry_show_optin_modal` filter. Consent is left unanswered, so nothing is
+  sent. Event Tickets shares the library, so its copy of the modal goes too.
+- All are harness-confirmed on bench1. The REST API warning still renders, and the Nexcess
+  plan-change banner is deliberately kept. Paul also confirmed the dashboard is better on the
+  client site where the widget was reported.
+
 ## [1.59.0] — 2026-12-10
 
 ### Added
