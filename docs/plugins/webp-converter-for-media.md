@@ -32,7 +32,10 @@ Also changed since 6.6.5:
 - The other notice options, the notice classes and the welcome text are unchanged. No new
   `NoticeIntegrator` and no vendor opt-out filter
 
-### Verification of 1.62.1: harness only
+### Verification of 1.62.1: harness, and live for the PRO upsell
+
+Live: Paul confirmed the PRO upsell is gone from the client site where it was reported. The
+rest is harness only:
 
 bench1, WP 7.2, `WP_ADMIN` WP-CLI harness (quick-2fa blocks HTTP capture). Review and PRO
 timestamps were backdated. Black Friday is out of season, so its `load_notice` was hooked by

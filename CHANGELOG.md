@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   matched nothing. It now accepts both names, so 6.7.4 and earlier stay covered. The
   subscription and welcome notices still render.
 - The debug log now records when that handler cannot be found. This time the miss was silent.
-- Harness-confirmed on bench1 against 6.7.4 and 6.7.5.
+- Harness-confirmed on bench1 against 6.7.4 and 6.7.5. Paul also confirmed the PRO upsell is
+  gone from the client site where it was reported.
 
 ## [1.62.0] — 2026-12-14
 
