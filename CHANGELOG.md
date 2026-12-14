@@ -5,6 +5,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.62.1] — 2026-12-14
+
+### Fixed
+
+- **Converter for Media's PRO upsell, review request and Black Friday sale are hidden again on
+  6.7.5** (`webp-converter-for-media`). Paul reported the PRO upsell from a client site. 6.7.5
+  renamed the dismiss handler the rule uses to tell the vendor's notices apart, so the rule
+  matched nothing. It now accepts both names, so 6.7.4 and earlier stay covered. The
+  subscription and welcome notices still render.
+- The debug log now records when that handler cannot be found. This time the miss was silent.
+- Harness-confirmed on bench1 against 6.7.4 and 6.7.5.
+
 ## [1.62.0] — 2026-12-14
 
 ### Added

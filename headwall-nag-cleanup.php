@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.62.0
+ * Version:     1.62.1
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.62.0';
+		const VERSION = '1.62.1';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -1100,9 +1100,12 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		 *
 		 * All six of the vendor's notices are rendered by NoticeIntegrator::load_notice, one
 		 * throwaway integrator per notice, so admin_notices cannot tell them apart. Each
-		 * integrator also registers set_disable_value on wp_ajax_<option>, one hook name per
+		 * integrator also registers its dismiss handler on wp_ajax_<option>, one hook name per
 		 * notice, which is what identifies the instance holding the notice we want.
-		 * Converter for Media 6.6.5. docs/plugins/webp-converter-for-media.md
+		 *
+		 * The handler was renamed in 6.7.5. Keep both names: a miss leaves every notice in
+		 * place, and older versions are still in use.
+		 * Converter for Media 6.7.5 and 6.7.4. docs/plugins/webp-converter-for-media.md
 		 */
 		public function unhook_webp_converter_promos() : void {
 			$integrator_class = 'WebpConverter\\Notice\\NoticeIntegrator';
@@ -1117,11 +1120,25 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 				'webpc_notice_bf2026',      // Black Friday sale.
 			];
 
+			$dismiss_handlers = [
+				'handle_ajax_disable', // 6.7.5 onwards.
+				'set_disable_value',   // Up to 6.7.4.
+			];
+
 			foreach ( $promotional_notice_options as $notice_option ) {
-				$found = $this->find_instance_callback( 'wp_ajax_' . $notice_option, $integrator_class, 'set_disable_value', 'webp-converter' );
+				$found = null;
+
+				foreach ( $dismiss_handlers as $dismiss_handler ) {
+					$found = $this->find_instance_callback( 'wp_ajax_' . $notice_option, $integrator_class, $dismiss_handler, 'webp-converter' );
+
+					if ( null !== $found ) {
+						break;
+					}
+				}
 
 				if ( null === $found ) {
-					// Notice not built on this request, or the vendor renamed the option.
+					// The vendor registers these on every request, so a miss means a rename.
+					$this->log( 'webp-converter', sprintf( 'No known dismiss handler on wp_ajax_%s; no action taken.', $notice_option ) );
 					continue;
 				}
 

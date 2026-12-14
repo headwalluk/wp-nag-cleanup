@@ -271,7 +271,7 @@ and has a written analysis in [`docs/plugins/`](docs/plugins/).
 | Happy Elementor Addons | 3.23.1 | 2, 3 | "HappyAddons News & Updates" widget, review nag, Appsero tracking opt-in |
 | Easy FancyBox (FirelightWP) | 2.3.22 | 2 | Review request |
 | WPCode (Insert Headers and Footers) | 2.3.9 | 2 | Review request and footer link, "Pro Tip" upsell, library connect promo |
-| Converter for Media (WebP & AVIF) | 6.6.5 | 2 | Review request, PRO upsell and Black Friday sale. Subscription, Cloudflare and welcome notices preserved |
+| Converter for Media (WebP & AVIF) | 6.7.5 | 2 | Review request, PRO upsell and Black Friday sale. Subscription, Cloudflare and welcome notices preserved |
 | All in One SEO (AIOSEO) | Lite 5.0.1.1, Pro 4.3.4.1 | 1 | "What's New in AIOSEO" feed widget. Overview, Checklist and Setup widgets preserved |
 | Avada Core (fusion-core) | 5.16.1 | 3 | "Avada News" widget — `avada.com` feed and a Buy Now button. WP/PHP version warning preserved |
 | WP Mail Bank (Tech Banker) | 4.0.14 | 2 | "Leave a 5 Star Review" notice. Database upgrade prompt, SMTP conflict warning and statistics widget preserved |

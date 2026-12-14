@@ -1,10 +1,54 @@
 # Converter for Media (WebP & AVIF)
 
 - slug: `webp-converter-for-media`
-- version analysed: `6.6.5`
+- version analysed: `6.6.5`; re-checked against `6.7.5` on 14 Dec 2026 (handler rename)
 - source: `/vault/backups/wordpress/plugins/webp-converter-for-media/webp-converter-for-media,6.6.5.zip`
 - licensing: freemium (free on wordpress.org, PRO sold as a subscription at mattplugins.com)
 - Freemius bundled: no
+
+## Update, 14 Dec 2026: dismiss handler renamed in 6.7.5 (rule 1.62.1)
+
+Paul reported the PRO upsell ("New opportunities in our Converter for Media plugin!") on a
+client site. The rule already named that notice. In **6.7.5** the vendor added a nonce and
+capability check to the dismiss handler, and hooked a new method to do it:
+
+| Version | Callback on `wp_ajax_<option>` |
+|---|---|
+| up to 6.7.4 | `NoticeIntegrator::set_disable_value` |
+| 6.7.5 | `NoticeIntegrator::handle_ajax_disable`, which then calls `set_disable_value()` |
+
+The rule looked for `set_disable_value`, found nothing, and left all three promotional notices
+in place. `set_disable_value()` still exists in 6.7.5, so searching the source for the method
+name does not show the problem. Only the `add_action()` line does.
+
+The miss logged nothing. 1.62.1 tries both names, and logs *"No known dismiss handler"* when
+neither is there. `init_hooks()` registers the handler on every request whether or not the
+notice is due, so that line always means a rename.
+
+Also changed since 6.6.5:
+
+- `CloudflareNotice` (6.7.0) is now a "Connect your Cloudflare account" setup prompt, option
+  `webpc_notice_cloudflare_setup`. Still kept: it only shows on the plugin's own settings page
+- The other notice options, the notice classes and the welcome text are unchanged. No new
+  `NoticeIntegrator` and no vendor opt-out filter
+
+### Verification of 1.62.1: harness only
+
+bench1, WP 7.2, `WP_ADMIN` WP-CLI harness (quick-2fa blocks HTTP capture). Review and PRO
+timestamps were backdated. Black Friday is out of season, so its `load_notice` was hooked by
+hand during `admin_init`, as the vendor would do in season.
+
+Notices rendered on the dashboard, by `data-notice-action`:
+
+| Converter | Token | 1.62.0 | 1.62.1 |
+|---|---|---|---|
+| 6.7.5 | none | welcome, **review, PRO, Black Friday** | welcome |
+| 6.7.5 | invalid | welcome, subscription, **review, Black Friday** | welcome, subscription |
+| 6.7.4 | none | welcome | welcome |
+| 6.7.4 | invalid | welcome, subscription | welcome, subscription |
+
+With the handler renamed again by hand in a copy of 6.7.5, the new log line appeared once for
+each of the three options.
 
 ## Analysis
 
@@ -135,7 +179,7 @@ read either.
 
 ### The handle: one `wp_ajax_` hook name per notice
 
-`init_hooks()` registers a second callback, and this one is discriminating:
+`init_hooks()` registers a second callback, and this one is discriminating (6.6.5 shown; 6.7.5 hooks `handle_ajax_disable` instead):
 
 ```php
 public function init_hooks(): void {
@@ -154,7 +198,7 @@ six are distinct:
 |---|---|
 | `WelcomeNotice` | `webpc_is_new_installation` |
 | `ThanksNotice` | `webpc_notice_thanks` |
-| `CloudflareNotice` | `webpc_notice_cloudflare` |
+| `CloudflareNotice` | `webpc_notice_cloudflare` (`webpc_notice_cloudflare_setup` from 6.7.0) |
 | `TokenInactiveNotice` | `webpc_notice_token_invalid` |
 | `BlackFridayNotice` | `webpc_notice_bf2026` |
 | `UpgradeNotice` | `webpc_notice_pro_version` |
@@ -173,10 +217,10 @@ on the notices that remain.
 default 10, so the `admin_notices` entry exists by 999. `init_hooks()` itself runs during
 plugin load, so the `wp_ajax_*` hooks exist far earlier.
 
-### Failure modes are all silent no-ops
+### Failure modes are all no-ops
 
 - Vendor absent → `class_exists()` guard returns early
-- Option renamed in a future version → the `wp_ajax_` hook is not found, `continue`
+- Option or dismiss handler renamed in a future version → not found, logged, `continue`
 - Notice not applicable this request (`is_available()`/`is_active()` false, e.g. Black
   Friday outside November) → `has_action()` returns false, `continue`, nothing logged
 
@@ -195,8 +239,9 @@ a sibling callback, not merely the entry to delete.
 Re-check when a new version appears in the vault:
 
 - `src/Notice/NoticeIntegrator.php` — `init_hooks()` must keep registering
-  `set_disable_value` on `wp_ajax_` + the notice's option. That registration **is** the
-  rule's handle; if it goes, the rule silently stops working
+  `handle_ajax_disable` on `wp_ajax_` + the notice's option. That registration **is** the
+  rule's handle. **It was renamed once already**, in 6.7.5. Check the `add_action()` line,
+  not whether the method exists
 - `src/Notice/ThanksNotice.php`, `UpgradeNotice.php`, `BlackFridayNotice.php` — the
   `NOTICE_OPTION` constants. `webpc_notice_bf2026` will certainly be renamed for the next
   seasonal campaign, and the rule will silently miss it until the constant is updated
@@ -252,41 +297,5 @@ same `wp_ajax_webpc_notice_bf2026` handle as the two that were observed.
 
 ## Additions to `headwall-nag-cleanup.php`: 1 rule, mechanism 2
 
-```php
-public function unhook_webp_converter_promos() : void {
-	$integrator_class = 'WebpConverter\\Notice\\NoticeIntegrator';
-
-	if ( ! class_exists( $integrator_class ) ) {
-		return;
-	}
-
-	$promotional_notice_options = [
-		'webpc_notice_thanks',      // Review request.
-		'webpc_notice_pro_version', // PRO upsell carrying a discount coupon.
-		'webpc_notice_bf2026',      // Black Friday sale.
-	];
-
-	foreach ( $promotional_notice_options as $notice_option ) {
-		$found = $this->find_instance_callback( 'wp_ajax_' . $notice_option, $integrator_class, 'set_disable_value', 'webp-converter' );
-
-		if ( null === $found ) {
-			// Notice not built on this request, or the vendor renamed the option.
-			continue;
-		}
-
-		$notice_callback = [ $found['function'][0], 'load_notice' ];
-
-		foreach ( [ 'admin_notices', 'network_admin_notices' ] as $notice_hook ) {
-			$notice_priority = has_action( $notice_hook, $notice_callback );
-
-			if ( false === $notice_priority ) {
-				// is_available()/is_active() said no; nothing was hooked.
-				continue;
-			}
-
-			remove_action( $notice_hook, $notice_callback, $notice_priority );
-			$this->log( 'webp-converter', sprintf( 'Removed %s from %s priority %d.', $notice_option, $notice_hook, $notice_priority ) );
-		}
-	}
-}
-```
+`unhook_webp_converter_promos()`. Read it in the plugin file; it is not repeated here, so it
+cannot go stale.

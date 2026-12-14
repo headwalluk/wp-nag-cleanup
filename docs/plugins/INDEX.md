@@ -95,7 +95,7 @@ sanctioned `$wp_filter` reader, because the vendor discards the instance.
 | `unhook_essential_blocks_campaigns` | `admin_init` @ 999 | Essential Blocks 6.4.3 | [essential-blocks.md](essential-blocks.md) |
 | `unhook_happy_addons_promos` | `admin_init` @ 999 | Happy Elementor Addons 3.23.1 | [ht-mega-and-happy-addons.md](ht-mega-and-happy-addons.md) |
 | `unhook_easy_fancybox_review_request` | `admin_init` @ 999 | Easy FancyBox 2.3.22 | [easy-fancybox.md](easy-fancybox.md) |
-| `unhook_webp_converter_promos` † | `admin_init` @ 999 | Converter for Media 6.6.5 | [webp-converter-for-media.md](webp-converter-for-media.md) |
+| `unhook_webp_converter_promos` † | `admin_init` @ 999 | Converter for Media 6.7.5 | [webp-converter-for-media.md](webp-converter-for-media.md) |
 | `unhook_mail_bank_review_notice` † | `admin_init` @ 999 | WP Mail Bank 4.0.14 | [wp-mail-bank.md](wp-mail-bank.md) |
 | `unhook_bdthemes_promos` † | `admin_init` @ 999 | Element Pack Pro 7.11.2, Ultimate Post Kit 4.6.0 (deals banner from 4.5.10) | [bdthemes-element-pack.md](bdthemes-element-pack.md), [ultimate-post-kit.md](ultimate-post-kit.md) |
 | `unhook_monsterinsights_promos` † | `admin_init` @ 999 | MonsterInsights 11.2.0 | [google-analytics-for-wordpress.md](google-analytics-for-wordpress.md) |
