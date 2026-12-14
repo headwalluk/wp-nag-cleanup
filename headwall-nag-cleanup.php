@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.60.0
+ * Version:     1.61.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.60.0';
+		const VERSION = '1.61.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -184,6 +184,23 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		const FAR_FUTURE_DATE = '2099-12-31 23:59:59';
 
 		/**
+		 * Popup Maker's promotional producers on its pum_alert_list filter, all static.
+		 *
+		 * PUM_Admin_Notices::tips_alert is the remote notice feed, in 1.17.1 to 1.24.0. It was
+		 * used in the December 2026 supply-chain attack: do not drop it because 1.25.0 lacks it.
+		 * Every other callback on that filter is left alone, because the same filter carries the
+		 * licence, upgrade, asset-cache and PHP/WordPress version alerts.
+		 * Case matters: static callbacks are keyed by literal class-name string.
+		 * docs/plugins/popup-maker.md
+		 */
+		const POPUP_MAKER_PROMO_ALERT_CALLBACKS = [
+			[ 'PUM_Admin_Notices', 'tips_alert' ],
+			[ 'PUM_Modules_Reviews', 'review_alert' ],
+			[ 'PUM_Telemetry', 'optin_alert' ],
+			[ 'PUM_Utils_Alerts', 'translation_request' ],
+		];
+
+		/**
 		 * Premium Addons' seasonal pointer campaigns, named by the transient each one
 		 * writes when the site owner dismisses it.
 		 *
@@ -327,6 +344,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			if ( $this->is_admin_page_request() ) {
 				$this->register_vendor_optouts();
 
+				add_action( 'init', [ $this, 'unhook_pre_menu_vendor_notices' ], self::LATE_PRIORITY );
 				add_action( 'admin_init', [ $this, 'unhook_early_vendor_notices' ], self::EARLY_PRIORITY );
 				add_action( 'admin_init', [ $this, 'unhook_vendor_notices' ], self::LATE_PRIORITY );
 				add_action( 'admin_init', [ $this, 'remove_core_welcome_panel' ], self::LATE_PRIORITY );
@@ -730,6 +748,68 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			$this->unhook_ctyw_review_notice();
 			$this->unhook_ele_custom_skin_pro_notice();
 			$this->unhook_relevanssi_campaign_notice();
+			$this->unhook_popup_maker_upsell_bar();
+		}
+
+		/**
+		 * Mechanism 2, for vendors that build their notice list while the admin menu is built.
+		 *
+		 * admin_menu fires before admin_init, so both admin_init passes are too late for these.
+		 */
+		public function unhook_pre_menu_vendor_notices() : void {
+			$this->unhook_popup_maker_promo_alerts();
+		}
+
+		/**
+		 * Remove Popup Maker's remote notice feed, review request, tracking opt-in and translation request.
+		 *
+		 * Must stay on init. PUM_Utils_Alerts::append_alert_count() reads pum_alert_list on
+		 * admin_menu and get_alerts() caches the result in a static, so from admin_init the
+		 * removal succeeds, changes nothing, and looks like success.
+		 *
+		 * Removing the feed's callback also stops its request, and stops a copy already cached in
+		 * the pum_plugin_notices transient from being printed.
+		 *
+		 * Not used: unhooking PUM_Utils_Alerts::admin_notices, which prints the licence, upgrade
+		 * and version alerts too.
+		 * Popup Maker 1.25.0, feed 1.24.0. docs/plugins/popup-maker.md
+		 */
+		private function unhook_popup_maker_promo_alerts() : void {
+			if ( ! class_exists( 'PUM_Utils_Alerts' ) ) {
+				// Not installed.
+			} else {
+				$removed_count = 0;
+
+				foreach ( self::POPUP_MAKER_PROMO_ALERT_CALLBACKS as $alert_callback ) {
+					$priority = has_filter( 'pum_alert_list', $alert_callback );
+
+					if ( false === $priority ) {
+						// Not in this version, or not offered to this user.
+					} else {
+						remove_filter( 'pum_alert_list', $alert_callback, $priority );
+						++$removed_count;
+						$this->log( 'popup-maker', sprintf( 'Removed %s from pum_alert_list priority %d.', implode( '::', $alert_callback ), $priority ) );
+					}
+				}
+
+				if ( 0 === $removed_count ) {
+					$this->log( 'popup-maker', 'No known promotional callbacks on pum_alert_list; no action taken.' );
+				}
+			}
+		}
+
+		/**
+		 * Remove the "Upgrade to Pro" bar from the top of Popup Maker's admin screens.
+		 *
+		 * Not used: the vendor's POPUP_MAKER_DISABLE_UPSELLS constant. It also strips the upgrade
+		 * tabs and locked Pro previews from the vendor's own editors, which are out of scope.
+		 * Popup Maker 1.25.0. docs/plugins/popup-maker.md
+		 */
+		private function unhook_popup_maker_upsell_bar() : void {
+			if ( false !== has_action( 'in_admin_header', [ 'PUM_Upsell', 'notice_bar_display' ] ) ) {
+				remove_action( 'in_admin_header', [ 'PUM_Upsell', 'notice_bar_display' ] );
+				$this->log( 'popup-maker', 'Removed PUM_Upsell::notice_bar_display from in_admin_header.' );
+			}
 		}
 
 		/**

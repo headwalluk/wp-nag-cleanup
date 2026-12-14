@@ -247,6 +247,10 @@ exist yet.
 
 A rule that "does nothing" is nearly always a phase problem, not a wrong hook name.
 
+**Some vendors build their notice list on `admin_menu`,** which fires before `admin_init`, and
+cache it. Unhooking on `admin_init` then succeeds and changes nothing. Use the `init` pass,
+`unhook_pre_menu_vendor_notices()`. Popup Maker's menu badge is the worked example (1.61.0).
+
 **Use `self::LATE_PRIORITY`, not `PHP_INT_MAX`.** The priority only has to beat the
 vendor's own registration, not be last. `PHP_INT_MAX` looks like the safe choice and is
 not: WooCommerce already occupies it on `admin_notices`

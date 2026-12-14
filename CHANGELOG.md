@@ -5,6 +5,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.61.0] — 2026-12-14
+
+### Added
+
+- **Popup Maker's remote notice feed** (`popup-maker` up to 1.24.0). The vendor's feed was used
+  in a supply-chain attack: notices are printed with scripts allowed, on every admin page. The
+  rule stops the request, and stops an already-cached notice being printed. It is not a
+  security fix and does not clean a compromised site. Update to 1.25.0, which removes the feed.
+- **Popup Maker's review request, usage-tracking opt-in, translation request and "Upgrade to
+  Pro" bar** (1.25.0). The licence, data-upgrade, asset-cache and PHP/WordPress version alerts
+  share the same filter and are kept, as is the Popup Analytics dashboard widget.
+- A new `init` pass, `unhook_pre_menu_vendor_notices()`, for vendors that build their notice
+  list on `admin_menu`, which fires before `admin_init`.
+- All are harness-confirmed on bench1 against 1.20.6, 1.24.0 and 1.25.0. The feed was stubbed,
+  not contacted.
+
 ## [1.60.0] — 2026-12-13
 
 ### Added
