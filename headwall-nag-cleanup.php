@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.61.0
+ * Version:     1.62.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.61.0';
+		const VERSION = '1.62.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -166,6 +166,13 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		 * docs/plugins/ele-custom-skin.md
 		 */
 		const ELE_CUSTOM_SKIN_AICOM_DISMISS_META = 'ecs_aicom_notice_dismissed';
+
+		/**
+		 * The user meta key every Acowebs plugin reads as "dismissed or already subscribed"
+		 * for its newsletter sign-up form.
+		 * docs/plugins/checkout-field-editor-and-manager-for-woocommerce.md
+		 */
+		const ACOWEBS_NEWSLETTER_DISMISS_META = 'acowebs_optin_done';
 
 		/**
 		 * Flexible Checkout Fields' own dismissal options for its Flexible Wishlist cross-sell
@@ -704,6 +711,18 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// so Event Tickets' copy of the modal goes too.
 			// The Events Calendar 6.18.6. docs/plugins/the-events-calendar.md
 			add_filter( 'tec_common_telemetry_show_optin_modal', '__return_false' );
+
+			// Acowebs' newsletter sign-up form, on the dashboard and the vendor's own screens.
+			// One dismissal flag is shared by all Acowebs plugins, so this covers Checkout Field
+			// Editor, Dynamic Pricing With Discount Rules and Product Addons together.
+			// Checkout Field Editor 3.0.11. docs/plugins/checkout-field-editor-and-manager-for-woocommerce.md
+			add_filter( 'get_user_metadata', [ $this, 'answer_acowebs_newsletter_dismissed' ], 10, 3 );
+
+			// Checkout Field Editor's "please do rate us on WordPress" request, from the day
+			// after install. awcfe_rate_us is its "I already did" flag, with no other reader.
+			// The gate is `=== false || == ''`, and true passes neither, so the notice is skipped.
+			// Checkout Field Editor 3.0.11. docs/plugins/checkout-field-editor-and-manager-for-woocommerce.md
+			add_filter( 'pre_option_awcfe_rate_us', '__return_true' );
 
 			// EmbedPress needs no rule. docs/plugins/embedpress.md
 
@@ -1774,6 +1793,30 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			if ( null === $meta_value && self::ELE_CUSTOM_SKIN_AICOM_DISMISS_META === $meta_key ) {
 				$meta_value = [ true ];
 				$this->log( 'ele-custom-skin', 'Answered ' . $meta_key . ' as dismissed.' );
+			}
+
+			return $meta_value;
+		}
+
+		/**
+		 * Report Acowebs' newsletter sign-up form as dismissed, without writing user meta.
+		 *
+		 * The form and its stylesheet are both skipped when
+		 * get_user_meta( $user, 'acowebs_optin_done', true ) is truthy. [ true ] because core
+		 * unwraps index 0 for a single read; every other key gets the incoming value back.
+		 *
+		 * Not used: remove_action() on Acowebs_Feedback_Optin::render_notice. It is static and
+		 * would work, but Product Addons renders the same form from its own class
+		 * (Acowebs\WCPA\Free\Feedback), so that needs a rule per plugin.
+		 * Not used: the acowebs_feedback_api_url filter. It is where the form posts to, shared
+		 * with the deactivation feedback, and does not hide anything.
+		 * Checkout Field Editor 3.0.11, Dynamic Pricing With Discount Rules 5.1.3, Product
+		 * Addons 3.1.13. docs/plugins/checkout-field-editor-and-manager-for-woocommerce.md
+		 */
+		public function answer_acowebs_newsletter_dismissed( $meta_value, $user_id, $meta_key ) {
+			if ( null === $meta_value && self::ACOWEBS_NEWSLETTER_DISMISS_META === $meta_key ) {
+				$meta_value = [ true ];
+				$this->log( 'acowebs', 'Answered ' . $meta_key . ' as dismissed.' );
 			}
 
 			return $meta_value;

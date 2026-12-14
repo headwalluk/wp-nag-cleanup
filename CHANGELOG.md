@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.62.0] — 2026-12-14
+
+### Added
+
+- **Acowebs' newsletter sign-up form** ("Get new Acowebs plugins and features first"), a large
+  form with name, phone and email fields in the notice area. Paul reported it from a client
+  site running Checkout Field Editor 3.0.11. The vendor's own dismissal flag is shared by all
+  its plugins, so one rule also covers Dynamic Pricing With Discount Rules 5.1.3 and Product
+  Addons for WooCommerce 3.1.13. Nothing is written.
+- **Checkout Field Editor's review request** ("please do rate us on WordPress"), on the
+  dashboard from the day after install, through the vendor's own "I already did" flag.
+- Both are harness-confirmed on bench1. Dynamic Pricing's "please enable coupons" warning
+  still renders. Paul also confirmed the newsletter form is gone from the client site where it
+  was reported.
+
 ## [1.61.0] — 2026-12-14
 
 ### Added

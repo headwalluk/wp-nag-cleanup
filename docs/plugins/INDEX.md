@@ -59,6 +59,8 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 | `pre_site_option_ogf_no_bug` ‡ | Fonts Plugin (olympus-google-fonts) 4.2.3 | [olympus-google-fonts.md](olympus-google-fonts.md) |
 | `tec_should_hide_upsell_event-tickets-install-notice`, `tec_should_hide_upsell_event-tickets-activate-notice` | The Events Calendar 6.18.6. The unsuffixed filter is **not** used: it reaches vendor settings screens | [the-events-calendar.md](the-events-calendar.md) |
 | `tec_common_telemetry_show_optin_modal` | The Events Calendar 6.18.6 (shared `tribe-common`, so Event Tickets too) | [the-events-calendar.md](the-events-calendar.md) |
+| `get_user_metadata` → `acowebs_optin_done` ‡ | Acowebs: Checkout Field Editor 3.0.11, Dynamic Pricing With Discount Rules 5.1.3, Product Addons 3.1.13 | [checkout-field-editor-and-manager-for-woocommerce.md](checkout-field-editor-and-manager-for-woocommerce.md) |
+| `pre_option_awcfe_rate_us` ‡ | Checkout Field Editor 3.0.11 | [checkout-field-editor-and-manager-for-woocommerce.md](checkout-field-editor-and-manager-for-woocommerce.md) |
 
 `‡` is **core's** filter, not the vendor's: Premium Addons prints its seasonal sale
 pointer from an anonymous closure that no `remove_action()` can name, and the closure's
@@ -184,7 +186,7 @@ one alone lets the other appear, so do not trim that constant to a single entry.
 
 ## Vendors examined with no rule
 
-`ls docs/plugins/` lists all 90 documents (plus this index and `_TEMPLATE.md`). Those without a rule above were analysed and
+`ls docs/plugins/` lists all 92 documents (plus this index and `_TEMPLATE.md`). Those without a rule above were analysed and
 produced nothing to suppress — a completed result, not a gap. Notable ones people ask about:
 EmbedPress, GeneratePress, Advanced Custom Fields, Autoptimize, Independent Analytics,
 Yoast SEO and Contact Form 7.
