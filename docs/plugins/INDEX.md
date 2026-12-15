@@ -8,7 +8,7 @@ same commit as any rule change; a stale index is worse than no index.
 
 # Rule index
 
-Every rule in `headwall-nag-cleanup.php` as of **1.38.0**, by mechanism. Version column is
+Every rule in `headwall-nag-cleanup.php` as of **1.63.0**, by mechanism. Version column is
 the release the rule was verified against — if the vendor on a site is newer, re-verify
 before trusting the rule.
 
@@ -61,6 +61,9 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 | `tec_common_telemetry_show_optin_modal` | The Events Calendar 6.18.6 (shared `tribe-common`, so Event Tickets too) | [the-events-calendar.md](the-events-calendar.md) |
 | `get_user_metadata` → `acowebs_optin_done` ‡ | Acowebs: Checkout Field Editor 3.0.11, Dynamic Pricing With Discount Rules 5.1.3, Product Addons 3.1.13 | [checkout-field-editor-and-manager-for-woocommerce.md](checkout-field-editor-and-manager-for-woocommerce.md) |
 | `pre_option_awcfe_rate_us` ‡ | Checkout Field Editor 3.0.11 | [checkout-field-editor-and-manager-for-woocommerce.md](checkout-field-editor-and-manager-for-woocommerce.md) |
+| `themegrill_sdk_holiday_data`, `themegrill_sdk_blackfriday_data` → `hide_themegrill_sale_notice` | ThemeGrill SDK 1.0.7, User Registration 5.3.5. **Not** `__return_empty_array`: the same filters carry a licence notice | [user-registration.md](user-registration.md) |
+| `user_registration_custom_notices` → `remove_user_registration_promo_notices` | User Registration 5.3.5 | [user-registration.md](user-registration.md) |
+| `pre_transient_urm_users_not_from_urm_forms` ‡ | User Registration 5.3.5 | [user-registration.md](user-registration.md) |
 
 `‡` is **core's** filter, not the vendor's: Premium Addons prints its seasonal sale
 pointer from an anonymous closure that no `remove_action()` can name, and the closure's
@@ -178,6 +181,8 @@ one alone lets the other appear, so do not trim that constant to a single entry.
 | `hide_freemius_promo_notice()` | Mechanism 1 callback for `fs_show_admin_notice_{slug}`. Passes the incoming value straight back for ids we do not claim |
 | `disable_wpchill_telemetry()` | Mechanism 1 callback for `wpchill_telemetry_config` |
 | `hide_userfeedback_recommended_plugin()` | Mechanism 1 callback for `userfeedback_admin_script_localization` |
+| `hide_themegrill_sale_notice()` | Mechanism 1 callback for the two ThemeGrill SDK sale filters. Keeps the unlicensed-product entry |
+| `remove_user_registration_promo_notices()` | Mechanism 1 callback for `user_registration_custom_notices`. Removes named ids only |
 | `get_freemius_module()` | Reaches a Freemius module by id without booting the SDK |
 | `unhook_freemius_module_promos()` | Removes one Freemius module's trial and affiliate producers. Called once per claimed module id from `unhook_freemius_promos()`; a module missing there keeps its menu badge |
 | `get_elementor_admin_notices_component()` | Reaches Elementor's admin-notices component |
@@ -186,7 +191,7 @@ one alone lets the other appear, so do not trim that constant to a single entry.
 
 ## Vendors examined with no rule
 
-`ls docs/plugins/` lists all 92 documents (plus this index and `_TEMPLATE.md`). Those without a rule above were analysed and
+`ls docs/plugins/` lists all 93 documents (plus this index and `_TEMPLATE.md`). Those without a rule above were analysed and
 produced nothing to suppress — a completed result, not a gap. Notable ones people ask about:
 EmbedPress, GeneratePress, Advanced Custom Fields, Autoptimize, Independent Analytics,
 Yoast SEO and Contact Form 7.

@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.63.0] — 2026-12-15
+
+### Added
+
+- **ThemeGrill's "Christmas & New Year Sale" and "Black Friday Sale" notices**, bundled in User
+  Registration & Membership (`user-registration` 5.3.5, ThemeGrill SDK 1.0.7). Paul reported the
+  Christmas one from a client site. It uses the vendor's own filters. When a ThemeGrill Pro product
+  is unlicensed, the same notice says "X isn't getting updates" instead, and that is kept.
+- **User Registration's review requests and survey request**, removed by id from a list that also
+  carries its email-failure and suspicious-registration alerts, which are kept.
+- **User Registration's "Profile Connect addon" cross-sell** on the Users screen and its own screens.
+- Harness-confirmed on bench1 against 5.3.4 and 5.3.5. The "20 users registered" version of the
+  review request is source-verified only. Paul also confirmed the Christmas notice is gone from the
+  client site where it was reported.
+
 ## [1.62.1] — 2026-12-14
 
 ### Fixed

@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.62.1
+ * Version:     1.63.0
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.62.1';
+		const VERSION = '1.63.0';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -183,6 +183,21 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		const FLEXIBLE_CHECKOUT_FIELDS_DISMISSAL_OPTIONS = [
 			'notice_flexible_wishlist_flexible-checkout-fields/flexible-checkout-fields.php',
 			'notice_review_flexible-checkout-fields/flexible-checkout-fields.php',
+		];
+
+		/**
+		 * User Registration's custom-notice ids that hold nothing operational.
+		 *
+		 * Named by id because the same list carries ur_email_send_failed and
+		 * ur_spam_users_detected, which stay. ur_allow_usage is the usage-tracking opt-in of
+		 * 3.3.0 to 4.4.9; later versions have it commented out.
+		 * docs/plugins/user-registration.md
+		 */
+		const USER_REGISTRATION_PROMO_NOTICE_IDS = [
+			'ur_20_user_registered_review_notice',
+			'ur_early_review_notice',
+			'ur_survey_form',
+			'ur_allow_usage',
 		];
 
 		/**
@@ -723,6 +738,25 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// The gate is `=== false || == ''`, and true passes neither, so the notice is skipped.
 			// Checkout Field Editor 3.0.11. docs/plugins/checkout-field-editor-and-manager-for-woocommerce.md
 			add_filter( 'pre_option_awcfe_rate_us', '__return_true' );
+
+			// ThemeGrill SDK seasonal sale notice, Christmas / New Year and Black Friday, bundled in
+			// User Registration. The vendor documents "return an empty array to hide it".
+			//
+			// Do not simplify to __return_empty_array: from SDK 1.0.7 the same notice and the same
+			// filters carry "X isn't getting updates", a licence notice, which stays.
+			// SDK 1.0.7, User Registration 5.3.5. docs/plugins/user-registration.md
+			add_filter( 'themegrill_sdk_holiday_data', [ $this, 'hide_themegrill_sale_notice' ], self::LATE_PRIORITY );
+			add_filter( 'themegrill_sdk_blackfriday_data', [ $this, 'hide_themegrill_sale_notice' ], self::LATE_PRIORITY );
+
+			// User Registration's two review requests and its survey request.
+			// User Registration 5.3.5. docs/plugins/user-registration.md
+			add_filter( 'user_registration_custom_notices', [ $this, 'remove_user_registration_promo_notices' ], self::LATE_PRIORITY );
+
+			// User Registration's "Profile Connect addon" cross-sell, shown from 5 users that
+			// predate the plugin. The notice is the only admin-page reader of this count, and
+			// its UR_Admin_User_List_Manager instance is discarded, so the count is answered as 0.
+			// User Registration 5.3.5. docs/plugins/user-registration.md
+			add_filter( 'pre_transient_urm_users_not_from_urm_forms', '__return_zero' );
 
 			// EmbedPress needs no rule. docs/plugins/embedpress.md
 
@@ -1837,6 +1871,67 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			}
 
 			return $meta_value;
+		}
+
+		/**
+		 * Drop ThemeGrill's seasonal sale notice, and keep its unlicensed-product notice.
+		 *
+		 * Each entry is one candidate notice, keyed by product. From SDK 1.0.7 the vendor swaps
+		 * in "X isn't getting updates" when a Pro product has no active licence, and marks the
+		 * link utm_term=unlicensed instead of utm_term=free. Only a known sale is dropped, so a
+		 * renamed marker brings the sale back rather than hiding the licence notice.
+		 *
+		 * SDK 1.0.6 and earlier set no utm_term and have no licence wording. They are recognised
+		 * by the missing link_label key, which 1.0.7 added in the same change.
+		 * SDK 1.0.5 to 1.0.7, User Registration 5.3.5. docs/plugins/user-registration.md
+		 */
+		public function hide_themegrill_sale_notice( $sale_notices ) {
+			if ( is_array( $sale_notices ) ) {
+				foreach ( $sale_notices as $product_key => $sale_notice ) {
+					if ( ! is_array( $sale_notice ) || empty( $sale_notice['sale_url'] ) ) {
+						// Not a shape we know; the vendor's renderer decides.
+						continue;
+					}
+
+					$is_before_licence_wording = ! isset( $sale_notice['link_label'] );
+					$is_marked_as_sale         = false !== strpos( $sale_notice['sale_url'], 'utm_term=free' );
+
+					if ( $is_before_licence_wording || $is_marked_as_sale ) {
+						unset( $sale_notices[ $product_key ] );
+						$this->log( 'themegrill-sdk', 'Removed the seasonal sale notice.' );
+					} else {
+						$this->log( 'themegrill-sdk', 'Kept a sale notice not marked utm_term=free; expected for an unlicensed product.' );
+					}
+				}
+			} else {
+				// Vendor changed the shape; pass it through rather than guess.
+			}
+
+			return $sale_notices;
+		}
+
+		/**
+		 * Remove User Registration's review and survey requests from its custom-notice list.
+		 *
+		 * The vendor renders one notice at a time from this list, so the email-failure and
+		 * suspicious-registration alerts that share it are left in place.
+		 *
+		 * Not used: removing UR_Admin_Notices::render_custom_notices, which prints those alerts too.
+		 * User Registration 5.3.5. docs/plugins/user-registration.md
+		 */
+		public function remove_user_registration_promo_notices( $custom_notices ) {
+			if ( is_array( $custom_notices ) ) {
+				foreach ( $custom_notices as $notice_key => $custom_notice ) {
+					if ( isset( $custom_notice['id'] ) && in_array( $custom_notice['id'], self::USER_REGISTRATION_PROMO_NOTICE_IDS, true ) ) {
+						unset( $custom_notices[ $notice_key ] );
+						$this->log( 'user-registration', 'Removed ' . $custom_notice['id'] . ' from the notice list.' );
+					}
+				}
+			} else {
+				// Vendor changed the shape; pass it through rather than guess.
+			}
+
+			return $custom_notices;
 		}
 
 		/**
