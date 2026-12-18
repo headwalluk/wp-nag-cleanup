@@ -3,7 +3,7 @@
  * Plugin Name: Headwall Nag Cleanup
  * Plugin URI:  https://github.com/headwalluk/wp-nag-cleanup
  * Description: Removes promotional clutter from the WordPress admin notice area and dashboard, leaving operational notices intact.
- * Version:     1.63.0
+ * Version:     1.63.1
  * Author:      Paul Faulkner
  * Author URI:  https://headwall-hosting.com/
  * License:     GPL-2.0-or-later
@@ -34,7 +34,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 	 */
 	class Plugin {
 
-		const VERSION = '1.63.0';
+		const VERSION = '1.63.1';
 
 		/**
 		 * Priority for our own unhooking and for overriding vendor filter values.
@@ -227,9 +227,11 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		 * writes when the site owner dismisses it.
 		 *
 		 * The name is campaign-scoped, so a new campaign needs a new entry here rather
-		 * than a pattern: eight names appeared between 4.11.62 and 4.11.120. pa_summer26
+		 * than a pattern: nine names appeared between 4.11.62 and 4.11.129. pa_summer26
 		 * and pa_sumr26 are two different campaigns, not a typo — 4.11.84 renamed the
 		 * transient, which re-showed the pointer to everyone who had dismissed it.
+		 *
+		 * answer_premium_addons_pointer_priority() covers campaigns not listed here.
 		 * docs/plugins/premium-addons-for-elementor.md
 		 */
 		const PREMIUM_ADDONS_POINTER_TRANSIENTS = [
@@ -240,7 +242,8 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			'pa_sumr26_pointer_dismiss',   // 4.11.84 to 4.11.111.
 			'pa_aut26_pointer_dismiss',    // 4.11.112 to 4.11.117.
 			'pa_hall26_pointer_dismiss',   // 4.11.118 to 4.11.119.
-			'pa_bf26_pointer_dismiss',     // 4.11.120 onwards; current at 4.11.120.
+			'pa_bf26_pointer_dismiss',     // 4.11.120 to 4.11.126.
+			'pa_cm26_pointer_dismiss',     // 4.11.127 onwards; current at 4.11.129.
 		];
 
 		/**
@@ -255,7 +258,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			[
 				'widget_id' => 'pa-stories',
 				'context'   => 'column3',
-				'vendor'    => 'Premium Addons for Elementor 4.11.120',
+				'vendor'    => 'Premium Addons for Elementor 4.11.129',
 				'reason'    => 'Premium Addons News, a vendor story feed',
 			],
 			[
@@ -627,11 +630,15 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 			// residue and records no dismissal the site owner did not make.
 			//
 			// The hook is core's rather than the vendor's; only the transient name comes
-			// from the vendor, and that is what drifts. Premium Addons 4.11.120.
+			// from the vendor, and that is what drifts. Premium Addons 4.11.129.
 			// docs/plugins/premium-addons-for-elementor.md
 			foreach ( self::PREMIUM_ADDONS_POINTER_TRANSIENTS as $pointer_transient ) {
 				add_filter( 'pre_transient_' . $pointer_transient, '__return_true' );
 			}
+
+			// The same pointer's second gate, whose option name has not changed since
+			// 4.11.62. This is what hides a campaign whose transient is not listed above.
+			add_filter( 'pre_option__pa_plugin_pointer_priority', [ $this, 'answer_premium_addons_pointer_priority' ] );
 
 			// UpdraftPlus's "Automatically back up before updates" Premium advert. Every
 			// surface that prints it gates on the vendor's own dismissal timestamp, so core's
@@ -1779,6 +1786,20 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		}
 
 		/**
+		 * Answer Premium Addons' pointer priority with a value its sale pointer rejects.
+		 *
+		 * The pointer prints only when absint( priority ) is 1. Do not simplify -2 to 0,
+		 * false, or a larger positive number: the vendor resets an empty value, or one
+		 * above 1, to 1, writes that to the database and prints the pointer. -1 also
+		 * prints it, through absint(). The sale pointer is the option's only reader.
+		 *
+		 * Premium Addons for Elementor 4.11.129. docs/plugins/premium-addons-for-elementor.md
+		 */
+		public function answer_premium_addons_pointer_priority() : int {
+			return -2;
+		}
+
+		/**
 		 * Report UpdraftPlus's autobackup advert as dismissed, without writing the option.
 		 *
 		 * It is printed on update-core.php by core_upgrade_preamble, and on the single plugin
@@ -2067,7 +2088,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Plugin' ) ) {
 		 * One callback prints the Elementor dependency notice and three promos. Both
 		 * methods are public, so the dispatcher is swapped for the operational half
 		 * rather than the promos being dismissed on the site owner's behalf.
-		 * Premium Addons for Elementor 4.11.120. docs/plugins/premium-addons-for-elementor.md
+		 * Premium Addons for Elementor 4.11.129. docs/plugins/premium-addons-for-elementor.md
 		 */
 		public function unhook_premium_addons_promos() : void {
 			$notices_class = '\\PremiumAddons\\Admin\\Includes\\Admin_Notices';

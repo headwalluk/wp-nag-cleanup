@@ -260,7 +260,7 @@ and has a written analysis in [`docs/plugins/`](docs/plugins/).
 | Elementor | 4.2.4 | 2, 3 | Nine promotional notices, the "Elementor Overview" dashboard widget, and the promotions module (Go Pro banner, Black Friday, Birthday) |
 | WPB Product Slider for WooCommerce | 2.4 | 2 | Five-star review notice (the one `$wp_filter` exception) |
 | Forminator | 1.57.2 | 2 | "Pro Form Templates" dashboard promo, review request |
-| Premium Addons for Elementor | 4.11.103 | 1, 2, 3 | Seasonal sale pointer, review nag, Angie and Connect-AI upsells, "Premium Addons News" widget and its `premiumaddons.com` fetch |
+| Premium Addons for Elementor | 4.11.129 | 1, 2, 3 | Seasonal sale pointer, review nag, Angie, Connect-AI and AI Widget Builder promos, "Premium Addons News" widget and its `premiumaddons.com` fetch |
 | CSS Hero | 5.1.0 | 3 | "From the CSS Hero world" RSS widget |
 | WooCommerce Lottery (wpgenie) | 1.1.21 | 3 | "wpgenie.org - Our latest themes and plugins" RSS widget |
 | WP Swings — Gift Cards Lite, Subscriptions | 3.2.10, 2.0.2 | 2 | Remotely-driven seasonal offer banners (`wps-offer-notice`) |

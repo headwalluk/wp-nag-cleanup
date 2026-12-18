@@ -1,8 +1,8 @@
 # Premium Addons for Elementor
 
 - slug: `premium-addons-for-elementor`
-- version analysed: `4.11.120` (first pass `4.11.102`, second `4.11.103`)
-- source: `/vault/backups/wordpress/plugins/premium-addons-for-elementor/premium-addons-for-elementor,4.11.120.zip`
+- version analysed: `4.11.129` (first pass `4.11.102`, second `4.11.103`, third `4.11.120`)
+- source: `/vault/backups/wordpress/plugins/premium-addons-for-elementor/premium-addons-for-elementor,4.11.129.zip`
 - licensing: freemium (free on wordpress.org, Premium Addons PRO sold at premiumaddons.com)
 - Freemius bundled: no
 
@@ -20,6 +20,10 @@ Re-analysed on 18 Nov 2026 by Claude Code (Claude Opus 5), from a third report f
 the same pointer, now *"Black Friday Sale 2026!"*. **Drift, not a new surface** — see
 [Third pass](#third-pass--18-nov-2026-the-rule-drifted-twice-unnoticed). Three campaign
 names added; all three rules re-verified against 4.11.120.
+
+Re-analysed on 18 Dec 2026 by Claude Code (Claude Opus 5.5), from a fourth report from Paul:
+*"Cyber Monday Sale 2026!"*. The same drift, and this time a gate that does not change per
+campaign was found. See [Fourth pass](#fourth-pass--18-dec-2026-a-gate-that-does-not-drift).
 
 4 fleet sites. **Two rules added on the first pass.** The "Premium Addons News" dashboard widget is
 removed, and the three promotional notices are removed by **swapping the vendor's notice
@@ -51,7 +55,8 @@ below, because the technique generalises.
 | Elementor dependency check | `admin_notices` → `required_plugins_check()` | keep | *Install Elementor* prompt — a missing dependency notice |
 | Review request | `admin_notices` → `show_review_notice()` | **suppress** | Review begging (`pa_review_notice`) |
 | "New feature" / Angie notices | `admin_notices` → `get_angie_notice()` | **suppress** | `pa-new-feature-notice` (`pa-angie-not`) |
-| Connect AI notice | `admin_notices` → `get_connect_ai_notice()` | **suppress** | *"Connect ChatGPT/Claude … Check it Out!"* (`pa-connect-ai-not`) |
+| Connect AI notice | `admin_notices` → `get_connect_ai_notice()` | **suppress** | *"Connect ChatGPT/Claude … Check it Out!"* (`pa-connect-ai-not`). Gone by 4.11.129 |
+| AI Widget Builder examples | `admin_notices` → `get_ai_widget_examples_notice()` | **suppress** | *"A few examples of what you can create using AI Widget Builder"* (`pa-ai-widget-examples-not`), since 4.11.128. A blog-post link |
 | Seasonal sale pointer | `in_admin_header` → anonymous closure | **suppress** | *"Summer Sale 2026! … Save 30% Now"*, linking to `premiumaddons.com/pro/`. Pure discount advertising |
 | MCP adapter dependency notice | `admin_notices` → closure in bundled `wordpress/mcp-adapter` | keep | *"Abilities API not available"* — a missing-dependency error, and `dismiss => false` |
 
@@ -133,8 +138,8 @@ and that is the part that drifts.
 
 ### The campaign name is the maintenance cost
 
-The transient is scoped to the campaign, so a new campaign silently escapes the rule. Eight
-names in the 4.11.62–4.11.120 range, every one found by reading the vault:
+The transient is scoped to the campaign, so a new campaign silently escapes this filter. Nine
+names in the 4.11.62–4.11.129 range, every one found by reading the vault:
 
 | Transient | Campaign | Versions |
 |---|---|---|
@@ -145,13 +150,14 @@ names in the 4.11.62–4.11.120 range, every one found by reading the vault:
 | `pa_sumr26_pointer_dismiss` | Summer Sale 2026 | 4.11.84 – 4.11.111 |
 | `pa_aut26_pointer_dismiss` | Autumn Sale 2026 | 4.11.112 – 4.11.117 |
 | `pa_hall26_pointer_dismiss` | Halloween Sale 2026 | 4.11.118 – 4.11.119 |
-| `pa_bf26_pointer_dismiss` | Black Friday Sale 2026 | 4.11.120 – |
+| `pa_bf26_pointer_dismiss` | Black Friday Sale 2026 | 4.11.120 – 4.11.126 |
+| `pa_cm26_pointer_dismiss` | Cyber Monday Sale 2026 | 4.11.127 – |
 
-The last two are the **same campaign under two names**: 4.11.84 renamed the transient
+`pa_summer26` and `pa_sumr26` are the **same campaign under two names**: 4.11.84 renamed the transient
 without changing the copy, which re-shows the pointer to every site that had dismissed it.
 Worth knowing before assuming a name is stable for the life of a campaign.
 
-All eight are listed in `PREMIUM_ADDONS_POINTER_TRANSIENTS`, not just the current one — the
+All nine are listed in `PREMIUM_ADDONS_POINTER_TRANSIENTS`, not just the current one — the
 fleet runs whatever version each site happens to have, and an old release still nags. No
 pattern match, for the same reason mechanism 4 names every ID: a sweep over
 `pre_transient_*` cannot exist, and would be the wrong shape if it could.
@@ -197,6 +203,62 @@ calls it, so the swap still removes it.
 
 Not bench-tested. The change is three names added to a constant whose rule was
 bench-confirmed and live-confirmed in the second pass; the gate it answers is unchanged.
+
+## Fourth pass — 18 Dec 2026: a gate that does not drift
+
+Paul reported the pointer on a live client site as *"Cyber Monday Sale 2026! … Save up to 40%
+Now"*, still `utm_campaign=bf26`. 4.11.127 renamed the transient to `pa_cm26_pointer_dismiss`
+and moved the end date to 20 Dec 2026. Nothing else in the gate changed.
+
+The earlier passes treated the transient as the only gate reachable from outside. That was
+wrong. A second one follows it:
+
+```php
+$pointer_priority = get_option( '_pa_plugin_pointer_priority' );
+
+if ( empty( $pointer_priority ) || $pointer_priority > 1 ) {
+	update_option( '_pa_plugin_pointer_priority', 1 );
+	$pointer_priority = 1;
+}
+
+if ( absint( $pointer_priority ) === 1 ) {
+	// prints the pointer
+}
+```
+
+`pre_option__pa_plugin_pointer_priority` answering `-2` is not empty, is not above 1, and gives
+`absint() === 2`. So the reset and its write are skipped, and the pointer is not printed. The
+obvious values fail: `0` and `false` are empty, and anything above 1 is reset, so each prints
+the pointer. `-1` prints it too.
+
+The pointer file was read from every vault release that has it, 4.11.62 to 4.11.129. The option
+name never changed and neither did this logic (4.11.63 differs only in formatting). Within
+4.11.129 the pointer file is the option's only user: it reads it, writes it, and deletes it
+on dismissal. Premium Addons PRO is not in the vault, so it was not checked, but the pointer
+never prints when PRO is installed.
+
+Both gates are answered. The transient list is kept because it stops the closure first, before
+it enqueues the `wp-pointer` assets, and as a fallback if the vendor reworks the option.
+
+Also re-verified at 4.11.129: `required_plugins_check()` is still `public` and still the only
+operational output of `admin_notices()`; the widget is still `pa-stories` in `column3`. The
+Connect AI notice has been replaced by `get_ai_widget_examples_notice()`, a private method
+called only from the dispatcher, so the swap already removes it. The stories fetch described
+under [Dashboard widget](#dashboard-widget--tier-3) is unchanged.
+
+Harness capture on bench1 (WP-CLI with `WP_ADMIN`, not HTTP), 4.11.129, Elementor absent:
+
+| Variant | Pointer | Elementor dependency notice | `_pa_plugin_pointer_priority` written |
+|---|---|---|---|
+| 1.63.0 | **1** | 1 | yes |
+| 1.63.1 | **0** | 1 | no |
+| 1.63.1, `pa_cm26` filter removed (an unlisted campaign) | **0** | 1 | no |
+| 1.63.1, priority filter removed | **0** | 1 | no |
+
+**Confirmed gone on the live client site** where it was reported, by Paul, 18 Dec 2026.
+
+The AI Widget Builder notice was not observed on the bench. 1.63.0 already removes it, so its
+verdict comes from source.
 
 ## Deliberately left alone
 
@@ -279,8 +341,10 @@ Three rules.
   only has to exist before `in_admin_header` fires, and mu-plugins load first
 - `add_filter( 'pre_transient_<campaign>', '__return_true' )` for every name in
   `PREMIUM_ADDONS_POINTER_TRANSIENTS`
+- `pre_option__pa_plugin_pointer_priority` → `answer_premium_addons_pointer_priority()`, which
+  returns `-2`. Covers campaigns the list does not name
 - writes nothing, reads nothing, and no-ops on every site where Premium Addons is absent —
-  nothing else calls `get_transient()` on those names
+  nothing else reads those names
 
 ### Notices — tier 2, dispatcher swap
 
@@ -324,9 +388,10 @@ Re-check when a new version appears in the vault:
   dispatcher gains further operational notices, the swap would silently drop them. This is
   the single most important line to re-read on a new version
 - `admin/includes/promotion-pointer.php` — **the transient name in the first `get_transient()`
-  call.** A new campaign renames it and the rule stops matching, silently and with no log
-  line, because a mechanism 1 filter has nothing to report. This is the one thing in this
-  document that needs checking on every release, not just on a major one:
+  call.** Since 1.63.1 a rename alone should not bring the pointer back, because the priority
+  option is answered too. Add the new name when next editing the rule. If the pointer does
+  return, check the `_pa_plugin_pointer_priority` block first: `-2` must still miss the reset
+  and the `absint() === 1` test. Neither filter can log a miss:
 
   ```bash
   unzip -p "<zip>" '*/includes/promotion-pointer.php' | command grep -o "pa_[a-z0-9]*_pointer_dismiss" | head -1

@@ -8,7 +8,7 @@ same commit as any rule change; a stale index is worse than no index.
 
 # Rule index
 
-Every rule in `headwall-nag-cleanup.php` as of **1.63.0**, by mechanism. Version column is
+Every rule in `headwall-nag-cleanup.php` as of **1.63.1**, by mechanism. Version column is
 the release the rule was verified against — if the vendor on a site is newer, re-verify
 before trusting the rule.
 
@@ -49,7 +49,7 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 | `fs_show_admin_notice_{slug}` — ids `trial_promotion`, `affiliate_program`, `connect_account` | Featured Images in RSS 1.7.3, Freemius SDK 2.13.4; Role Based Pricing for WooCommerce 2.0.0, SDK 2.13.2; Independent Analytics 2.15.5, SDK 2.13.4; Delete Comments & Disable Comments 7.1, SDK 2.11.0; Menu Image 3.13, SDK 2.12.1; Goal Tracker 1.1.6, SDK 2.11.0; Digital Goods for WooCommerce Checkout 3.8.6, SDK 2.13.5 | [featured-images-for-rss-feeds.md](featured-images-for-rss-feeds.md), [role-and-customer-based-pricing-for-woocommerce.md](role-and-customer-based-pricing-for-woocommerce.md), [independent-analytics.md](independent-analytics.md), [delete-all-comments-of-website.md](delete-all-comments-of-website.md), [menu-image.md](menu-image.md), [goal-tracker-ga.md](goal-tracker-ga.md), [woo-checkout-for-digital-goods.md](woo-checkout-for-digital-goods.md) |
 | `wpchill_telemetry_config` | Modula 2.14.39 | [modula-best-grid-gallery.md](modula-best-grid-gallery.md) |
 | `userfeedback_admin_script_localization` | UserFeedback Lite 1.12.0 | [userfeedback-lite.md](userfeedback-lite.md) |
-| `pre_transient_{campaign}` ‡ | Premium Addons for Elementor 4.11.103 | [premium-addons-for-elementor.md](premium-addons-for-elementor.md) |
+| `pre_transient_{campaign}`, `pre_option__pa_plugin_pointer_priority` ‡ | Premium Addons for Elementor 4.11.129 | [premium-addons-for-elementor.md](premium-addons-for-elementor.md) |
 | `pre_option_updraftplus_dismissedautobackup` ‡ | UpdraftPlus 1.26.7 | [updraftplus.md](updraftplus.md) |
 | `pre_option_gtga_review_notice_dismissed` ‡ | Goal Tracker 1.1.6 | [goal-tracker-ga.md](goal-tracker-ga.md) |
 | `pre_option_convertkit-review-dismissed` ‡ | Kit (formerly ConvertKit) 3.5.4 | [convertkit.md](convertkit.md) |
@@ -67,8 +67,9 @@ Registered at file scope in `register_vendor_optouts()`. No unhooking, no `$wp_f
 
 `‡` is **core's** filter, not the vendor's: Premium Addons prints its seasonal sale
 pointer from an anonymous closure that no `remove_action()` can name, and the closure's
-own dismissal transient is the only gate reachable from outside. One filter per campaign
-name, all of them listed in `PREMIUM_ADDONS_POINTER_TRANSIENTS`. Nothing is written.
+gates are all that is reachable from outside. There is one filter per campaign transient, listed
+in `PREMIUM_ADDONS_POINTER_TRANSIENTS`, and one on the pointer's priority option, which does not
+change between campaigns. Nothing is written.
 UpdraftPlus's autobackup advert is answered the same way, on its dismissal option: every
 route to unhooking it would also take Premium's operational "back up before updating"
 checkbox. The answer is `PHP_INT_MAX`, not `true`, because the gate is a timestamp comparison.
@@ -92,7 +93,7 @@ sanctioned `$wp_filter` reader, because the vendor discards the instance.
 | `unhook_elementor_notices` | `admin_init` @ 999 | Elementor 4.2.4 | [elementor.md](elementor.md) |
 | `unhook_wpb_product_slider_review_notice` † | `admin_init` @ 999 | WPB WooCommerce Product Slider 2.4 | [wpb-woocommerce-product-slider.md](wpb-woocommerce-product-slider.md) |
 | `unhook_forminator_dashboard_promo` | `admin_init` @ 999 | Forminator 1.57.2 | [forminator.md](forminator.md) |
-| `unhook_premium_addons_promos` | `admin_init` @ 999 | Premium Addons for Elementor 4.11.103 | [premium-addons-for-elementor.md](premium-addons-for-elementor.md) |
+| `unhook_premium_addons_promos` | `admin_init` @ 999 | Premium Addons for Elementor 4.11.129 | [premium-addons-for-elementor.md](premium-addons-for-elementor.md) |
 | `unhook_wp_swings_offer_banners` | `admin_init` @ 999 | Gift Cards Lite 3.2.10, Subscriptions 2.0.2 | [wp-swings.md](wp-swings.md) |
 | `unhook_quadlayers_promote_notice` † | `admin_init` @ 999 | Insta Gallery 5.0.8 | [quadlayers.md](quadlayers.md) |
 | `unhook_essential_blocks_campaigns` | `admin_init` @ 999 | Essential Blocks 6.4.3 | [essential-blocks.md](essential-blocks.md) |
@@ -141,7 +142,7 @@ rules exist.
 
 | Widget ID | Context | Vendor verified against | What it is |
 |---|---|---|---|
-| `pa-stories` | `column3` | Premium Addons for Elementor 4.11.103 | Premium Addons News; fetches premiumaddons.com |
+| `pa-stories` | `column3` | Premium Addons for Elementor 4.11.129 | Premium Addons News; fetches premiumaddons.com |
 | `widget_cssheronews` | `normal` | CSS Hero 5.1.0 | From the CSS Hero world; RSS feed |
 | `wpgenie_dashboard_products_news` | `normal` | WooCommerce Lottery 1.1.21 | wpgenie.org themes and plugins; RSS feed |
 | `hasthemes-dashboard-stories` | `normal` | HT Mega for Elementor 3.2.5 | HasThemes Stories; vendor feed |

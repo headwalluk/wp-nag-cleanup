@@ -5,6 +5,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.63.1] — 2026-12-18
+
+### Fixed
+
+- **Premium Addons' seasonal sale pointer is back on 4.11.127 and later**
+  (`premium-addons-for-elementor`). Paul reported it as "Cyber Monday Sale 2026!" on the
+  Premium Addons admin menu item. The vendor renamed the pointer's dismissal transient again,
+  to `pa_cm26`, and that name is now listed.
+- **The rule no longer depends on the campaign name.** It also answers the pointer's second
+  gate, the `_pa_plugin_pointer_priority` option, whose name and logic are the same in every
+  release from 4.11.62 to 4.11.129. A renamed campaign should now stay hidden without a release
+  of this plugin. Nothing is written.
+- Harness-confirmed on bench1 against 4.11.129, with each gate also tested on its own. The
+  Elementor dependency notice still renders. Paul also confirmed the pointer is gone from the
+  client site where it was reported.
+
 ## [1.63.0] — 2026-12-15
 
 ### Added
